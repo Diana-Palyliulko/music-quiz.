@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUSIC QUIZ</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10111c;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;display:flex;
+ align-items:center;justify-content:center;
+ text-align:center;padding:20px
+}
+.container{width:100%;max-width:650px}
+h1{font-size:48px;letter-spacing:4px;margin-bottom:8px}
+p{color:#aaa}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:35px}
+.card{
+ background:#202238;border:1px solid #393b59;
+ border-radius:20px;padding:35px 15px;
+ cursor:pointer;transition:.2s
+}
+.card:hover{transform:translateY(-5px);border-color:#a78bfa}
+.card .icon{font-size:45px}
+.card h2{font-size:20px}
+button{
+ background:#a78bfa;color:#171321;
+ border:0;border-radius:12px;padding:14px 25px;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+input{
+ background:#202238;color:white;border:1px solid #555;
+ border-radius:10px;padding:14px;font-size:17px;
+ width:100%;margin:12px 0
+}
+.hidden{display:none}
+.back{margin-top:20px;background:#393b59;color:white}
+@media(max-width:480px){
+ h1{font-size:35px}
+ .cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="container">
+ <h1>🎵 MUSIC QUIZ</h1>
+ <p>Перевір, наскільки добре ти знаєш музику!</p>
+
+ <div id="home">
+  <div class="cards">
+   <div class="card" onclick="show('host')">
+    <div class="icon">🎤</div>
+    <h2>ВЕДУЧИЙ</h2>
+    <p>Керування грою</p>
+   </div>
+   <div class="card" onclick="show('player')">
+    <div class="icon">🎧</div>
+    <h2>ГРАВЕЦЬ</h2>
+    <p>Приєднатися до гри</p>
+   </div>
+  </div>
+ </div>
+
+ <div id="host" class="hidden">
+  <h2>🎤 Режим ведучого</h2>
+  <input id="hostPassword" type="password"
+  placeholder="Пароль ведучого">
+  <button onclick="alert('Підключення ведучого буде налаштовано на наступному етапі.')">
+  УВІЙТИ
+  </button>
+  <br>
+  <button class="back" onclick="show('home')">НАЗАД</button>
+ </div>
+
+ <div id="player" class="hidden">
+  <h2>🎧 Приєднатися до гри</h2>
+  <input id="playerName" placeholder="Твоє ім'я">
+  <input id="roomCode" placeholder="Код гри">
+  <button onclick="alert('Онлайн-підключення гравців буде налаштовано на наступному етапі.')">
+  ПРИЄДНАТИСЯ
+  </button>
+  <br>
+  <button class="back" onclick="show('home')">НАЗАД</button>
+ </div>
+</div>
+
+<script>
+function show(page){
+ ['home','host','player'].forEach(id=>{
+  document.getElementById(id).classList.add('hidden');
+ });
+ document.getElementById(page).classList.remove('hidden');
+}
+</script>
+</body>
+</html>
