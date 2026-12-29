@@ -50,7 +50,6 @@ textarea{min-height:80px}
 <h1>🎵 MUSIC QUIZ</h1>
 <p class="sub">Музична вікторина онлайн</p>
 
-<!-- ГОЛОВНИЙ ЕКРАН -->
 <section id="home" class="panel">
  <div class="grid">
   <div class="card" onclick="show('hostStart')">
@@ -64,7 +63,6 @@ textarea{min-height:80px}
  </div>
 </section>
 
-<!-- СТВОРЕННЯ КІМНАТИ -->
 <section id="hostStart" class="panel hidden">
  <h2>🎤 Створити гру</h2>
  <button onclick="createRoom()">СТВОРИТИ КІМНАТУ</button>
@@ -74,7 +72,6 @@ textarea{min-height:80px}
  <button class="secondary" onclick="show('home')">НАЗАД</button>
 </section>
 
-<!-- ВХІД ГРАВЦЯ -->
 <section id="playerStart" class="panel hidden">
  <h2>🎧 Приєднатися</h2>
  <input id="playerName" maxlength="30" placeholder="Твоє ім'я">
@@ -83,62 +80,45 @@ textarea{min-height:80px}
  <button class="secondary" onclick="show('home')">НАЗАД</button>
 </section>
 
-<!-- ПУЛЬТ ВЕДУЧОГО -->
 <section id="host" class="hidden">
-
  <div class="panel">
   <div class="row">
    <h2>🎤 ПУЛЬТ ВЕДУЧОГО</h2>
    <strong id="hostCode" class="status"></strong>
   </div>
-
   <h3>Оберіть блок</h3>
   <div class="grid" id="blockButtons"></div>
-
   <h3>Оберіть номер завдання</h3>
   <div class="numbers" id="numbers"></div>
-
   <div class="row">
    <h2 id="hostTaskTitle">Завдання №1</h2>
    <div class="timer" id="hostTimer">10</div>
   </div>
-
   <div class="audio-buttons">
    <button onclick="startQuestion()">▶ ЗАПУСТИТИ</button>
    <button class="secondary" onclick="stopAudio()">■ СТОП</button>
    <button class="secondary" onclick="reveal()">ПОКАЗАТИ ВІДПОВІДЬ</button>
   </div>
-
   <audio id="hostAudio" preload="none"></audio>
-
   <div id="hostAnswer" class="answer hidden"></div>
  </div>
 
  <div class="panel">
   <h3>🎵 Музика для поточного завдання</h3>
-
-  <input type="file" id="audioFile" accept="audio/*" hidden>
-
-  <button onclick="document.getElementById('audioFile').click()">
-   ВИБРАТИ МУЗИКУ
-  </button>
-
+  <input type="file" id="audioFile" accept="audio/*" hidden onchange="showSelectedAudio()">
+  <button onclick="document.getElementById('audioFile').click()">ВИБРАТИ МУЗИКУ</button>
   <p id="audioStatus" class="muted">Аудіо ще не завантажено</p>
-
   <button onclick="uploadAudio()">ЗАВАНТАЖИТИ МУЗИКУ</button>
  </div>
 
  <div class="panel">
   <h3>Відповідь ведучого</h3>
-
   <div id="questionEditor" class="hidden">
    <label>Текст із пропущеними словами</label>
    <textarea id="questionInput"></textarea>
   </div>
-
   <label>Правильна відповідь</label>
   <input id="answerInput" placeholder="Введіть відповідь">
-
   <button onclick="saveTask()">ЗБЕРЕГТИ ВІДПОВІДЬ</button>
  </div>
 
@@ -148,22 +128,15 @@ textarea{min-height:80px}
  </div>
 </section>
 
-<!-- ЕКРАН ГРАВЦЯ -->
 <section id="player" class="hidden">
-
  <div class="panel" style="text-align:center">
   <h2>🎧 MUSIC QUIZ</h2>
   <div id="playerCode" class="status"></div>
-
   <h1 id="currentTask">Очікуємо ведучого</h1>
-
   <p id="playerQuestion"></p>
-
   <div id="playerAnswer" class="answer hidden"></div>
-
   <p class="muted">Уважно слухай ведучого та відгадуй!</p>
  </div>
-
  <div class="panel">
   <h3>🏆 ТАБЛИЦЯ РЕЗУЛЬТАТІВ</h3>
   <div id="playerScores" class="players"></div>
@@ -171,7 +144,6 @@ textarea{min-height:80px}
 </section>
 
 <p id="message" class="muted"></p>
-
 </main>
 
 <script>
@@ -181,10 +153,7 @@ const URL_SUPABASE =
 const KEY_SUPABASE =
 'sb_publishable_Jo45vsrqIuMsrd8pyEwZLA_lVxVzRAN';
 
-const db = supabase.createClient(
- URL_SUPABASE,
- KEY_SUPABASE
-);
+const db = supabase.createClient(URL_SUPABASE, KEY_SUPABASE);
 
 let room = '';
 let token = '';
@@ -225,7 +194,6 @@ function stopAudio() {
 async function createRoom() {
  try {
   const x = await rpc('create_quiz_room');
-
   room = x.room_code;
   token = x.host_token;
   role = 'host';
@@ -241,7 +209,6 @@ async function createRoom() {
   setupHost();
   show('host');
   startPolling();
-
   msg('Кімнату створено!');
  } catch(e) {
   msg('Помилка: '+e.message);
@@ -270,10 +237,8 @@ async function joinRoom() {
   sessionStorage.setItem('mq_player',x.player_id);
 
   $('playerCode').textContent = 'КОД: '+room;
-
   show('player');
   startPolling();
-
   msg('Ти приєднався до гри!');
  } catch(e) {
   msg('Помилка: '+e.message);
@@ -297,15 +262,12 @@ function setupHost() {
 
 function renderNumbers() {
  const count = block<=2 ? 50 : 30;
-
  $('numbers').innerHTML =
  Array.from({length:count},(_,i)=>
  `<button class="${task===i+1?'':'secondary'}"
  onclick="selectTask(${i+1})">${i+1}</button>`
  ).join('');
-
- $('hostTaskTitle').textContent =
- 'Завдання №'+task;
+ $('hostTaskTitle').textContent = 'Завдання №'+task;
 }
 
 async function selectBlock(b) {
@@ -331,12 +293,10 @@ async function setTask() {
    p_block:block,
    p_task:task
   });
-
   $('questionInput').value='';
   $('answerInput').value='';
   $('hostAnswer').classList.add('hidden');
   $('audioStatus').textContent='Виберіть аудіофайл';
-
   await refresh();
  } catch(e) {
   msg('Помилка: '+e.message);
@@ -353,7 +313,6 @@ async function saveTask() {
    p_question:$('questionInput').value,
    p_answer:$('answerInput').value
   });
-
   msg('Відповідь збережена!');
   await refresh();
  } catch(e) {
@@ -373,103 +332,80 @@ async function reveal() {
  }
 }
 
-
-function uploadAudio() {
-  const file = $('audioFile').files[0];
-
-  if (!file) {
-    alert('Спочатку вибери музичний файл');
-    return;
-  }
-
-  if (block === 4) {
-    alert('У четвертому блоці музика не потрібна');
-    return;
-  }
-
-  const status = $('audioStatus');
-  const form = new FormData();
-
-  form.append('code', room);
-  form.append('token', token);
-  form.append('block', block);
-  form.append('task', task);
-  form.append('action', 'upload');
-  form.append('file', file);
-
-  status.textContent = file.name + ' — підготовка...';
-
-  const xhr = new XMLHttpRequest();
-
-  xhr.open(
-    'POST',
-    URL_SUPABASE + '/functions/v1/upload-quiz-audio'
-  );
-
-  xhr.setRequestHeader('apikey', KEY_SUPABASE);
-
-  xhr.upload.onprogress = function(event) {
-    if (event.lengthComputable) {
-      const percent = Math.round(
-        event.loaded / event.total * 100
-      );
-
-      status.textContent =
-        file.name + ' — завантаження ' + percent + '%';
-    }
-  };
-
-  xhr.onload = function() {
-    let result = {};
-
-    try {
-      result = JSON.parse(xhr.responseText);
-    } catch(e) {
-      status.textContent = 'Помилка відповіді сервера';
-      return;
-    }
-
-    if (xhr.status >= 200 && xhr.status < 300 && result.success) {
-      status.textContent = '✓ ' + file.name + ' — завантажено 100%';
-      $('audioFile').value = '';
-    } else {
-      status.textContent = 'Помилка завантаження';
-
-      alert(
-        (result.error || 'Помилка') +
-        (result.details ? '\nДеталі: ' + result.details : '')
-      );
-    }
-  };
-
-  xhr.onerror = function() {
-    status.textContent = 'Помилка з’єднання';
-    alert('Не вдалося з’єднатися із сервером');
-  };
-
-  xhr.send(form);
+function showSelectedAudio() {
+ const file = $('audioFile').files[0];
+ $('audioStatus').textContent = file
+  ? 'Вибрано: ' + file.name
+  : 'Аудіо ще не вибрано';
 }
 
+function uploadAudio() {
+ const file = $('audioFile').files[0];
 
-  const result = await response.json();
-
-  if(!response.ok) throw Error(result.error);
-
-  $('audioStatus').textContent='Музику завантажено ✓';
-  $('audioFile').value='';
-
-  msg('Аудіофайл збережено!');
- } catch(e) {
-  $('audioStatus').textContent='Помилка завантаження';
-  alert(e.message);
+ if (!file) {
+  alert('Спочатку вибери музичний файл');
+  return;
  }
+
+ if (block === 4) {
+  alert('У четвертому блоці музика не потрібна');
+  return;
+ }
+
+ const status = $('audioStatus');
+ const form = new FormData();
+
+ form.append('code', room);
+ form.append('token', token);
+ form.append('block', block);
+ form.append('task', task);
+ form.append('action', 'upload');
+ form.append('file', file);
+
+ status.textContent = file.name + ' — підготовка...';
+
+ const xhr = new XMLHttpRequest();
+ xhr.open('POST', URL_SUPABASE + '/functions/v1/upload-quiz-audio');
+ xhr.setRequestHeader('apikey', KEY_SUPABASE);
+
+ xhr.upload.onprogress = function(event) {
+  if (event.lengthComputable) {
+   const percent = Math.round(event.loaded / event.total * 100);
+   status.textContent = file.name + ' — завантаження ' + percent + '%';
+  }
+ };
+
+ xhr.onload = function() {
+  let result = {};
+  try {
+   result = JSON.parse(xhr.responseText);
+  } catch(e) {
+   status.textContent = 'Помилка відповіді сервера';
+   return;
+  }
+
+  if (xhr.status >= 200 && xhr.status < 300 && result.success) {
+   status.textContent = '✓ ' + file.name + ' — завантажено 100%';
+   $('audioFile').value = '';
+  } else {
+   status.textContent = 'Помилка завантаження';
+   alert((result.error || 'Помилка') +
+    (result.details ? '\nДеталі: ' + result.details : ''));
+  }
+ };
+
+ xhr.onerror = function() {
+  status.textContent = 'Помилка з’єднання';
+  alert('Не вдалося з’єднатися із сервером');
+ };
+
+ xhr.send(form);
 }
 
 async function playAudio() {
  if(block===4) return;
 
  const form = new FormData();
-
  form.append('code',room);
  form.append('token',token);
  form.append('block',block);
@@ -480,15 +416,12 @@ async function playAudio() {
   URL_SUPABASE+'/functions/v1/upload-quiz-audio',
   {
    method:'POST',
-  headers:{
-  'apikey':KEY_SUPABASE
-},
+   headers:{'apikey':KEY_SUPABASE},
    body:form
   }
  );
 
  const result = await response.json();
-
  if(!response.ok) throw Error(result.error);
 
  $('hostAudio').src=result.url;
@@ -510,7 +443,6 @@ async function startQuestion() {
   }
 
   stopAudio();
-
   remaining=block===1?10:1;
   $('hostTimer').textContent=remaining;
 
@@ -519,14 +451,12 @@ async function startQuestion() {
   timer=setInterval(()=>{
    remaining--;
    $('hostTimer').textContent=remaining;
-
    if(remaining<=0) {
     clearInterval(timer);
     timer=null;
     stopAudio();
    }
   },1000);
-
  } catch(e) {
   alert('Помилка: '+e.message);
  }
@@ -553,12 +483,10 @@ function renderScores(players,isHost) {
    <div class="score">${p.score}</div>
    ${isHost?`
     <button onclick="score('${p.id}',1)">+1</button>
-    <button class="secondary"
-    onclick="score('${p.id}',-1)">−1</button>
+    <button class="secondary" onclick="score('${p.id}',-1)">−1</button>
    `:''}
   </div>
  `).join('');
-
  $(isHost?'hostPlayers':'playerScores').innerHTML=html;
 }
 
@@ -586,18 +514,14 @@ async function refresh() {
   if(role==='host') {
    $('questionInput').value=s.question||'';
    $('answerInput').value=s.answer||'';
-
    $('hostAnswer').textContent=s.answer||'Відповідь не додана';
-
    $('questionEditor').classList.toggle('hidden',block!==4);
 
    if(s.revealed) {
     $('hostAnswer').classList.remove('hidden');
    }
   } else {
-   $('currentTask').textContent =
-    'Блок '+s.block+' · Завдання №'+s.task;
-
+   $('currentTask').textContent='Блок '+s.block+' · Завдання №'+s.task;
    $('playerQuestion').textContent=s.question||'';
 
    if(s.revealed) {
@@ -607,7 +531,6 @@ async function refresh() {
     $('playerAnswer').classList.add('hidden');
    }
   }
-
  } catch(e) {
   msg('Помилка синхронізації: '+e.message);
  }
