@@ -1,98 +1,268 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MUSIC QUIZ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#10111c;color:white;
- font-family:Arial,sans-serif;
- min-height:100vh;display:flex;
- align-items:center;justify-content:center;
- text-align:center;padding:20px
-}
-.container{width:100%;max-width:650px}
-h1{font-size:48px;letter-spacing:4px;margin-bottom:8px}
-p{color:#aaa}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:35px}
-.card{
- background:#202238;border:1px solid #393b59;
- border-radius:20px;padding:35px 15px;
- cursor:pointer;transition:.2s
-}
-.card:hover{transform:translateY(-5px);border-color:#a78bfa}
-.card .icon{font-size:45px}
-.card h2{font-size:20px}
-button{
- background:#a78bfa;color:#171321;
- border:0;border-radius:12px;padding:14px 25px;
- font-size:16px;font-weight:bold;cursor:pointer
-}
-input{
- background:#202238;color:white;border:1px solid #555;
- border-radius:10px;padding:14px;font-size:17px;
- width:100%;margin:12px 0
-}
-.hidden{display:none}
-.back{margin-top:20px;background:#393b59;color:white}
-@media(max-width:480px){
- h1{font-size:35px}
- .cards{grid-template-columns:1fr}
-}
+body{margin:0;background:#10111c;color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding:24px}
+main{max-width:900px;margin:40px auto}
+h1{text-align:center;font-size:42px;letter-spacing:3px}
+.sub{text-align:center;color:#aaa;margin-bottom:30px}
+.panel{background:#202238;padding:24px;border-radius:18px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+button,input,textarea,select{font:inherit;border-radius:10px;padding:13px;border:0}
+button{background:#a78bfa;color:#171321;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+input,textarea,select{width:100%;background:#111522;color:white;border:1px solid #444;margin:7px 0}
+textarea{min-height:90px}
+.secondary{background:#414765;color:white}
+.danger{background:#873d55;color:white}
+.hidden{display:none!important}
+.card{text-align:center;padding:30px;cursor:pointer;background:#292d48;border-radius:16px}
+.card:hover{outline:2px solid #a78bfa}
+.card span{font-size:38px}
+.muted{color:#aaa;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.player{background:#151a2c;border-radius:12px;padding:12px}
+.score{font-size:26px;color:#55d6be;font-weight:bold}
+.numbers{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:14px 0}
+.numbers button{padding:10px 2px;font-size:13px}
+.answer{border:1px solid #55d6be;padding:16px;border-radius:12px;margin:15px 0;font-size:20px}
+.status{color:#55d6be}
+@media(max-width:550px){body{padding:12px}.grid{grid-template-columns:1fr}h1{font-size:30px}.numbers{grid-template-columns:repeat(5,1fr)}}
 </style>
 </head>
 <body>
-<div class="container">
- <h1>🎵 MUSIC QUIZ</h1>
- <p>Перевір, наскільки добре ти знаєш музику!</p>
+<main>
+<h1>🎵 MUSIC QUIZ</h1>
+<p class="sub">Музична вікторина онлайн</p>
 
- <div id="home">
-  <div class="cards">
-   <div class="card" onclick="show('host')">
-    <div class="icon">🎤</div>
-    <h2>ВЕДУЧИЙ</h2>
-    <p>Керування грою</p>
-   </div>
-   <div class="card" onclick="show('player')">
-    <div class="icon">🎧</div>
-    <h2>ГРАВЕЦЬ</h2>
-    <p>Приєднатися до гри</p>
-   </div>
+<section id="home" class="panel">
+ <div class="grid">
+  <div class="card" onclick="show('hostStart')">
+   <span>🎤</span><h2>ВЕДУЧИЙ</h2><p class="muted">Керування грою</p>
+  </div>
+  <div class="card" onclick="show('playerStart')">
+   <span>🎧</span><h2>ГРАВЕЦЬ</h2><p class="muted">Приєднатися до гри</p>
   </div>
  </div>
+</section>
 
- <div id="host" class="hidden">
-  <h2>🎤 Режим ведучого</h2>
-  <input id="hostPassword" type="password"
-  placeholder="Пароль ведучого">
-  <button onclick="alert('Підключення ведучого буде налаштовано на наступному етапі.')">
-  УВІЙТИ
-  </button>
-  <br>
-  <button class="back" onclick="show('home')">НАЗАД</button>
+<section id="hostStart" class="panel hidden">
+ <h2>Створити гру</h2>
+ <button onclick="createRoom()">СТВОРИТИ КІМНАТУ</button>
+ <div id="roomCreated" class="hidden answer">
+  Код гри: <strong id="roomCode"></strong>
+  <p class="muted">Передай цей код гравцям.</p>
  </div>
+ <button class="secondary" onclick="show('home')">Назад</button>
+</section>
 
- <div id="player" class="hidden">
-  <h2>🎧 Приєднатися до гри</h2>
-  <input id="playerName" placeholder="Твоє ім'я">
-  <input id="roomCode" placeholder="Код гри">
-  <button onclick="alert('Онлайн-підключення гравців буде налаштовано на наступному етапі.')">
-  ПРИЄДНАТИСЯ
-  </button>
-  <br>
-  <button class="back" onclick="show('home')">НАЗАД</button>
+<section id="playerStart" class="panel hidden">
+ <h2>Приєднатися</h2>
+ <input id="playerName" maxlength="30" placeholder="Твоє ім'я">
+ <input id="joinCode" maxlength="6" placeholder="Код гри">
+ <button onclick="joinRoom()">ПРИЄДНАТИСЯ</button>
+ <button class="secondary" onclick="show('home')">Назад</button>
+</section>
+
+<section id="host" class="hidden">
+ <div class="panel">
+  <div class="row"><h2>🎤 Пульт ведучого</h2><span id="hostCode" class="status"></span></div>
+  <h3>Вибери блок</h3>
+  <div class="grid" id="blockButtons"></div>
+  <h3>Номер завдання</h3>
+  <div class="numbers" id="numbers"></div>
+  <div class="row">
+   <button onclick="reveal()">ПОКАЗАТИ ВІДПОВІДЬ</button>
+   <button class="secondary" onclick="refresh()">ОНОВИТИ</button>
+  </div>
  </div>
-</div>
+ <div class="panel">
+  <h3>Матеріали поточного завдання</h3>
+  <label>Текст завдання (для блоку 4)</label>
+  <textarea id="question" placeholder="Текст із пропущеними словами"></textarea>
+  <label>Правильна відповідь</label>
+  <input id="answer" placeholder="Правильна відповідь">
+  <button onclick="saveTask()">ЗБЕРЕГТИ</button>
+ </div>
+ <div class="panel">
+  <h3>Рахунок гравців</h3>
+  <div id="hostPlayers" class="players"></div>
+ </div>
+</section>
+
+<section id="player" class="hidden">
+ <div class="panel">
+  <div class="row"><h2>🎧 Гра</h2><span id="playerCode" class="status"></span></div>
+  <h1 id="currentTask">Очікуємо ведучого</h1>
+  <p id="playerQuestion"></p>
+  <div id="playerAnswer" class="answer hidden"></div>
+  <p class="muted">Відповідь відкриває ведучий.</p>
+ </div>
+ <div class="panel">
+  <h3>🏆 Таблиця результатів</h3>
+  <div id="playerScores" class="players"></div>
+ </div>
+</section>
+
+<p id="message" class="muted"></p>
+</main>
 
 <script>
-function show(page){
- ['home','host','player'].forEach(id=>{
-  document.getElementById(id).classList.add('hidden');
- });
- document.getElementById(page).classList.remove('hidden');
+const URL_SUPABASE='https://jkjxccemyeahbomriuaj.supabase.co';
+const KEY_SUPABASE='sb_publishable_Jo45vsrqIuMsrd8pyEwZLA_lVxVzRAN';
+const db=supabase.createClient(URL_SUPABASE,KEY_SUPABASE);
+
+let room='',token='',role='',playerId='',block=1,task=1;
+let poll=null;
+
+function show(id){
+ document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
 }
+function msg(t){document.getElementById('message').textContent=t}
+async function rpc(name,args={}){
+ const {data,error}=await db.rpc(name,args);
+ if(error)throw error;
+ return data;
+}
+async function createRoom(){
+ try{
+  const x=await rpc('create_quiz_room');
+  room=x.room_code;token=x.host_token;role='host';
+  sessionStorage.setItem('mq_room',room);
+  sessionStorage.setItem('mq_token',token);
+  sessionStorage.setItem('mq_role',role);
+  document.getElementById('roomCode').textContent=room;
+  document.getElementById('roomCreated').classList.remove('hidden');
+  document.getElementById('hostCode').textContent='Код: '+room;
+  show('host');setupHost();startPolling();
+  msg('Кімнату створено!');
+ }catch(e){msg('Помилка: '+e.message)}
+}
+async function joinRoom(){
+ try{
+  const name=document.getElementById('playerName').value.trim();
+  const code=document.getElementById('joinCode').value.trim().toUpperCase();
+  if(!name||!code)throw Error('Введи ім’я та код гри');
+  const x=await rpc('join_quiz_room',{p_code:code,p_name:name});
+  room=code;token=x.player_token;playerId=x.player_id;role='player';
+  sessionStorage.setItem('mq_room',room);
+  sessionStorage.setItem('mq_token',token);
+  sessionStorage.setItem('mq_role',role);
+  sessionStorage.setItem('mq_player',playerId);
+  document.getElementById('playerCode').textContent='Код: '+room;
+  show('player');startPolling();
+  msg('Ти приєднався до гри!');
+ }catch(e){msg('Помилка: '+e.message)}
+}
+function setupHost(){
+ const names=['Вгадай за 10 секунд','Вгадай за 1 секунду','Рік пісні','Пропущені слова'];
+ document.getElementById('blockButtons').innerHTML=names.map((n,i)=>
+ `<button onclick="selectBlock(${i+1})">${n}</button>`).join('');
+ renderNumbers();
+}
+function renderNumbers(){
+ const count=block<=2?50:30;
+ document.getElementById('numbers').innerHTML=Array.from({length:count},(_,i)=>
+ `<button class="${task===i+1?'':'secondary'}" onclick="selectTask(${i+1})">${i+1}</button>`).join('');
+}
+async function selectBlock(b){
+ block=b;task=1;renderNumbers();await setTask();
+}
+async function selectTask(n){
+ task=n;renderNumbers();await setTask();
+}
+async function setTask(){
+ try{
+  await rpc('host_set_task',{p_code:room,p_token:token,p_block:block,p_task:task});
+  document.getElementById('question').value='';
+  document.getElementById('answer').value='';
+  await refresh();
+ }catch(e){msg('Помилка: '+e.message)}
+}
+async function saveTask(){
+ try{
+  await rpc('host_save_task',{
+   p_code:room,p_token:token,p_block:block,p_task:task,
+   p_question:document.getElementById('question').value,
+   p_answer:document.getElementById('answer').value
+  });
+  msg('Завдання збережено');
+  await refresh();
+ }catch(e){msg('Помилка: '+e.message)}
+}
+async function reveal(){
+ try{
+  await rpc('host_reveal_answer',{p_code:room,p_token:token});
+  await refresh();
+ }catch(e){msg('Помилка: '+e.message)}
+}
+async function score(id,points){
+ try{
+  await rpc('host_score_player',{
+   p_code:room,p_token:token,p_player:id,p_points:points
+  });
+  await refresh();
+ }catch(e){msg('Помилка: '+e.message)}
+}
+function renderScores(players,host){
+ const html=players.map(p=>`<div class="player">
+ <strong>${escapeHTML(p.name)}</strong>
+ <div class="score">${p.score}</div>
+ ${host?`<button onclick="score('${p.id}',1)">+1</button>
+ <button class="secondary" onclick="score('${p.id}',-1)">−1</button>`:''}
+ </div>`).join('');
+ document.getElementById(host?'hostPlayers':'playerScores').innerHTML=html;
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+async function refresh(){
+ if(!room||!token)return;
+ try{
+  const s=await rpc('get_quiz_state',{p_code:room,p_token:token});
+  renderScores(s.players,role==='host');
+  if(role==='host'){
+   document.getElementById('question').value=s.question||document.getElementById('question').value;
+   document.getElementById('answer').value=s.answer||document.getElementById('answer').value;
+  }else{
+   document.getElementById('currentTask').textContent=
+    `Блок ${s.block} · Завдання №${s.task}`;
+   document.getElementById('playerQuestion').textContent=s.question||'';
+   const a=document.getElementById('playerAnswer');
+   if(s.revealed){
+    a.textContent=s.answer||'Відповідь не додана';
+    a.classList.remove('hidden');
+   }else{
+    a.classList.add('hidden');
+   }
+  }
+ }catch(e){msg('Помилка синхронізації: '+e.message)}
+}
+function startPolling(){
+ if(poll)clearInterval(poll);
+ refresh();
+ poll=setInterval(refresh,2000);
+}
+(function restore(){
+ room=sessionStorage.getItem('mq_room')||'';
+ token=sessionStorage.getItem('mq_token')||'';
+ role=sessionStorage.getItem('mq_role')||'';
+ playerId=sessionStorage.getItem('mq_player')||'';
+ if(room&&token&&role){
+  if(role==='host'){show('host');document.getElementById('hostCode').textContent='Код: '+room;setupHost()}
+  else{show('player');document.getElementById('playerCode').textContent='Код: '+room}
+  startPolling();
+ }
+})();
 </script>
 </body>
 </html>
+
