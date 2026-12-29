@@ -373,41 +373,83 @@ async function reveal() {
  }
 }
 
-async function uploadAudio() {
- const file = $('audioFile').files[0];
 
- if(!file) {
-  alert('Спочатку вибери музичний файл');
-  return;
- }
+function uploadAudio() {
+  const file = $('audioFile').files[0];
 
- if(block===4) {
-  alert('У четвертому блоці музика не потрібна');
-  return;
- }
+  if (!file) {
+    alert('Спочатку вибери музичний файл');
+    return;
+  }
 
- const form = new FormData();
+  if (block === 4) {
+    alert('У четвертому блоці музика не потрібна');
+    return;
+  }
 
- form.append('code',room);
- form.append('token',token);
- form.append('block',block);
- form.append('task',task);
- form.append('action','upload');
- form.append('file',file);
+  const status = $('audioStatus');
+  const form = new FormData();
 
- $('audioStatus').textContent='Завантаження...';
+  form.append('code', room);
+  form.append('token', token);
+  form.append('block', block);
+  form.append('task', task);
+  form.append('action', 'upload');
+  form.append('file', file);
 
- try {
-  const response = await fetch(
-   URL_SUPABASE+'/functions/v1/upload-quiz-audio',
-   {
-    method:'POST',
-    headers:{
-  'apikey':KEY_SUPABASE
-},
-    body:form
-   }
+  status.textContent = file.name + ' — підготовка...';
+
+  const xhr = new XMLHttpRequest();
+
+  xhr.open(
+    'POST',
+    URL_SUPABASE + '/functions/v1/upload-quiz-audio'
   );
+
+  xhr.setRequestHeader('apikey', KEY_SUPABASE);
+
+  xhr.upload.onprogress = function(event) {
+    if (event.lengthComputable) {
+      const percent = Math.round(
+        event.loaded / event.total * 100
+      );
+
+      status.textContent =
+        file.name + ' — завантаження ' + percent + '%';
+    }
+  };
+
+  xhr.onload = function() {
+    let result = {};
+
+    try {
+      result = JSON.parse(xhr.responseText);
+    } catch(e) {
+      status.textContent = 'Помилка відповіді сервера';
+      return;
+    }
+
+    if (xhr.status >= 200 && xhr.status < 300 && result.success) {
+      status.textContent = '✓ ' + file.name + ' — завантажено 100%';
+      $('audioFile').value = '';
+    } else {
+      status.textContent = 'Помилка завантаження';
+
+      alert(
+        (result.error || 'Помилка') +
+        (result.details ? '\nДеталі: ' + result.details : '')
+      );
+    }
+  };
+
+  xhr.onerror = function() {
+    status.textContent = 'Помилка з’єднання';
+    alert('Не вдалося з’єднатися із сервером');
+  };
+
+  xhr.send(form);
+}
+
 
   const result = await response.json();
 
