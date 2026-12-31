@@ -127,6 +127,35 @@ async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(e
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderPlayers(target,players){$(target).innerHTML=(players||[]).map(p=>`<div class="player"><strong>${esc(p.display_name)}</strong><div class="score">${Number(p.score)||0}</div></div>`).join('')||'<p class="muted">Гравців поки немає.</p>'}
 function category(block){let c=categories[Number(block)];return c?`<span class="${c[1]}">${c[0]}</span>`:''}
+ function renderHostPlayers(players) {
+  $('hostPlayers').innerHTML = (players || []).map(p => `
+    <div class="player">
+      <strong>${esc(p.display_name)}</strong>
+      <div class="score">${Number(p.score) || 0}</div>
+      <div class="actions">
+        <button onclick="scorePlayer('${p.id}',1)">+1</button>
+        <button onclick="scorePlayer('${p.id}',2)">+2</button>
+        <button onclick="scorePlayer('${p.id}',5)">+5</button>
+        <button class="secondary" onclick="scorePlayer('${p.id}',-1)">−1</button>
+      </div>
+    </div>
+  `).join('') || '<p class="muted">Гравців поки немає.</p>';
+}
+
+async function scorePlayer(playerId, points) {
+  try {
+    await rpc('host_score_player', {
+      p_code: room,
+      p_token: token,
+      p_player: playerId,
+      p_points: points
+    });
+    msg('Бали змінено: ' + points);
+    await refresh();
+  } catch (e) {
+    msg('Помилка нарахування балів: ' + e.message);
+  }
+}
 function saveSession(){sessionStorage.setItem('mq_room',room);sessionStorage.setItem('mq_token',token);sessionStorage.setItem('mq_role',role);sessionStorage.setItem('mq_player',playerId)}
 async function createRoom(){
  try{libraryToken=$('libraryToken').value.trim();if(!libraryToken)throw Error('Введи токен доступу до бібліотеки.');
@@ -155,7 +184,7 @@ async function refresh(){
  const s=await rpc('get_library_session_state',{p_room_code:room,p_token:token});currentState=s;
  const players=s.players||[];
  if(role==='host'){
-  renderPlayers('hostPlayers',players);renderPlayers('hostScores',players);
+  renderHostPlayers(players);renderPlayers('hostScores',players);
   $('hostStatus').textContent=s.session_active?'Гра триває':'Гравці приєднуються. Коли всі готові — починай гру.';
   $('startGameBtn').classList.toggle('hidden',!!s.session_active);$('hostGame').classList.toggle('hidden',!s.session_active);
   if(s.session_active)renderHostState(s);
