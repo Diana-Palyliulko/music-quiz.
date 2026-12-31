@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -14,7 +15,7 @@ h1{font-size:clamp(32px,7vw,54px);letter-spacing:4px;text-align:center;margin:14
 .sub{text-align:center;color:#aaa9ba;margin:0 0 26px}
 .panel{background:linear-gradient(145deg,#151521,#0d0d15);border:1px solid #393044;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 0 22px #8b36a51a,inset 0 0 20px #ffffff05}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.card{background:#10101b;border:1px solid #55506a;border-radius:17px;padding:25px 14px;text-align:center;cursor:pointer;transition:.2s;min-height:170px}
+.card{background:#10101b;border:1px solid #55506a;border-radius:17px;padding:25px 14px;text-align:center;cursor:pointer;transition:.2s;min-height:150px}
 .card:hover{transform:translateY(-3px);border-color:#e05aff;box-shadow:0 0 22px #b33dff55}
 .card span{font-size:42px}
 .card h2{letter-spacing:2px}
@@ -24,9 +25,13 @@ button:hover{filter:brightness(1.2);transform:translateY(-1px);box-shadow:0 0 20
 button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
 input{width:100%;background:#08080e;color:white;border:1px solid #494354;margin:6px 0}
 .secondary{background:#20202b;border-color:#656174;color:#eee}
-.green{border-color:var(--green);box-shadow:0 0 14px #39ff8833}.red{border-color:var(--red);box-shadow:0 0 14px #ff405f33}
-.pink{border-color:var(--pink);box-shadow:0 0 14px #ff54c833}.blue{border-color:var(--blue);box-shadow:0 0 14px #43d9ff33}
-.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.status{color:var(--green);font-weight:bold}
+.green{border-color:var(--green);box-shadow:0 0 14px #39ff8833}
+.red{border-color:var(--red);box-shadow:0 0 14px #ff405f33}
+.pink{border-color:var(--pink);box-shadow:0 0 14px #ff54c833}
+.blue{border-color:var(--blue);box-shadow:0 0 14px #43d9ff33}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.status{color:var(--green);font-weight:bold}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
 .player{background:#090911;border:1px solid #373344;border-radius:13px;padding:13px}
@@ -34,11 +39,19 @@ input{width:100%;background:#08080e;color:white;border:1px solid #494354;margin:
 .big{font-size:clamp(25px,5vw,42px);font-weight:900;text-align:center;margin:24px 0;line-height:1.2}
 .answer{border:1px solid var(--green);box-shadow:0 0 20px #39ff8833;padding:16px;border-radius:13px;margin:14px 0;font-size:21px;text-align:center}
 .timer{font-size:30px;font-weight:bold;color:var(--green)}
-.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{flex:1;min-width:145px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.actions button{flex:1;min-width:65px}
 .category{font-weight:bold;letter-spacing:1px;text-align:center;margin:10px}
 #message{min-height:22px;text-align:center;color:#ffcf70}
 hr{border:0;border-top:1px solid #343040;margin:18px 0}
-@media(max-width:580px){body{padding:9px}.grid{grid-template-columns:1fr}.panel{padding:15px}.card{min-height:130px}.actions button{min-width:100%}}
+.home-actions{margin-top:16px;display:grid;gap:10px}
+@media(max-width:580px){
+ body{padding:9px}
+ .grid{grid-template-columns:1fr}
+ .panel{padding:15px}
+ .card{min-height:120px}
+ .actions button{min-width:calc(50% - 9px)}
+}
 </style>
 </head>
 <body>
@@ -48,8 +61,17 @@ hr{border:0;border-top:1px solid #343040;margin:18px 0}
 
 <section id="home" class="panel">
  <div class="grid">
-  <div class="card" onclick="show('hostStart')"><span>🎤</span><h2>ВЕДУЧИЙ</h2><p class="muted">Створити кімнату та керувати грою</p></div>
-  <div class="card" onclick="show('playerStart')"><span>🎧</span><h2>ГРАВЕЦЬ</h2><p class="muted">Приєднатися зі свого телефона</p></div>
+  <div class="card" onclick="show('hostStart')">
+   <span>🎤</span><h2>ВЕДУЧИЙ</h2>
+   <p class="muted">Створити нову кімнату</p>
+  </div>
+  <div class="card" onclick="show('playerStart')">
+   <span>🎧</span><h2>ГРАВЕЦЬ</h2>
+   <p class="muted">Приєднатися зі свого телефона</p>
+  </div>
+ </div>
+ <div class="home-actions">
+  <button id="continueBtn" class="green hidden" onclick="continueSession()">↩ ПРОДОВЖИТИ ПОПЕРЕДНЮ ГРУ</button>
  </div>
 </section>
 
@@ -58,7 +80,10 @@ hr{border:0;border-top:1px solid #343040;margin:18px 0}
  <label class="muted">Токен доступу до музичної бібліотеки</label>
  <input id="libraryToken" type="password" autocomplete="off" placeholder="Встав токен бібліотеки">
  <button onclick="createRoom()">СТВОРИТИ КІМНАТУ</button>
- <div id="roomCreated" class="answer hidden">Код кімнати: <strong id="roomCode"></strong><p class="muted">Передай код гравцям. Коли всі приєднаються — запускай гру.</p></div>
+ <div id="roomCreated" class="answer hidden">
+  Код кімнати: <strong id="roomCode"></strong>
+  <p class="muted">Передай код гравцям. Коли всі приєднаються — запускай гру.</p>
+ </div>
  <button class="secondary" onclick="show('home')">НАЗАД</button>
 </section>
 
@@ -72,14 +97,22 @@ hr{border:0;border-top:1px solid #343040;margin:18px 0}
 
 <section id="host" class="hidden">
  <div class="panel">
-  <div class="row"><h2>🎤 ПУЛЬТ ВЕДУЧОГО</h2><strong id="hostCode" class="status"></strong></div>
+  <div class="row">
+   <h2>🎤 ПУЛЬТ ВЕДУЧОГО</h2>
+   <strong id="hostCode" class="status"></strong>
+  </div>
   <p id="hostStatus" class="muted">Очікуємо гравців…</p>
   <div id="hostPlayers" class="players"></div>
   <hr>
   <button id="startGameBtn" onclick="startGame()">ПОЧАТИ ГРУ</button>
+  <button class="secondary" onclick="goHome()">НА ГОЛОВНУ</button>
  </div>
+
  <div id="hostGame" class="panel hidden">
-  <div class="row"><h2>ПОТОЧНЕ ЗАВДАННЯ</h2><div class="timer" id="hostTimer">10</div></div>
+  <div class="row">
+   <h2>ПОТОЧНЕ ЗАВДАННЯ</h2>
+   <div class="timer" id="hostTimer">10</div>
+  </div>
   <div id="hostTurn" class="status"></div>
   <div id="hostCategory" class="category"></div>
   <div id="hostQuestion" class="big">Гравець обирає завдання…</div>
@@ -92,15 +125,25 @@ hr{border:0;border-top:1px solid #343040;margin:18px 0}
    <button class="green" id="completeBtn" onclick="completeTask()">ЗАВЕРШИТИ ЗАВДАННЯ</button>
   </div>
   <hr>
-  <div class="row"><strong>Керування чергою</strong><button class="secondary" onclick="nextPlayer()">НАСТУПНИЙ ГРАВЕЦЬ →</button></div>
+  <div class="row">
+   <strong>Керування чергою</strong>
+   <button class="secondary" onclick="nextPlayer()">НАСТУПНИЙ ГРАВЕЦЬ →</button>
+  </div>
   <p class="muted">Спочатку заверши поточне завдання. Після цього передай хід наступному гравцю.</p>
  </div>
- <div class="panel"><h3>🏆 Рахунок</h3><div id="hostScores" class="players"></div></div>
+
+ <div class="panel">
+  <h3>🏆 Рахунок</h3>
+  <div id="hostScores" class="players"></div>
+ </div>
 </section>
 
 <section id="player" class="hidden">
  <div class="panel" style="text-align:center">
-  <div class="row"><h2>🎧 MUSIC QUIZ</h2><strong id="playerCode" class="status"></strong></div>
+  <div class="row">
+   <h2>🎧 MUSIC QUIZ</h2>
+   <strong id="playerCode" class="status"></strong>
+  </div>
   <div id="playerTurn" class="status"></div>
   <div id="playerCategory" class="category"></div>
   <div id="currentTask" class="big">Очікуємо початку гри</div>
@@ -108,8 +151,12 @@ hr{border:0;border-top:1px solid #343040;margin:18px 0}
   <div id="playerAnswer" class="answer hidden"></div>
   <button id="chooseBtn" onclick="chooseTask()" disabled>ОБРАТИ ВИПАДКОВЕ ЗАВДАННЯ</button>
   <p class="muted">Музику запускає ведучий. Тут ти побачиш завдання та правильну відповідь після відкриття.</p>
+  <button class="secondary" onclick="goHome()">НА ГОЛОВНУ</button>
  </div>
- <div class="panel"><h3>🏆 ТАБЛИЦЯ РЕЗУЛЬТАТІВ</h3><div id="playerScores" class="players"></div></div>
+ <div class="panel">
+  <h3>🏆 ТАБЛИЦЯ РЕЗУЛЬТАТІВ</h3>
+  <div id="playerScores" class="players"></div>
+ </div>
 </section>
 
 <p id="message" class="muted"></p>
@@ -121,7 +168,8 @@ const SUPABASE_KEY='sb_publishable_Jo45vsrqIuMsrd8pyEwZLA_lVxVzRAN';
 const QUIZ_ID='9dc12a3b-52c6-4928-aedc-cdd5de6ddc05';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let room='',token='',role='',playerId='',libraryToken='',poll=null,lastTaskId=null,audioLoadedFor='',refreshing=false;
+let room='',token='',role='',playerId='',libraryToken='';
+let poll=null,lastTaskId=null,audioLoadedFor='',refreshing=false;
 let currentState=null,remaining=10,timer=null;
 
 const $=id=>document.getElementById(id);
@@ -136,24 +184,67 @@ function show(id){
  document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));
  $(id).classList.remove('hidden');
 }
-function msg(t){$('message').textContent=t||''}
+
+function msg(t){$('message').textContent=t||'';}
+
 async function rpc(name,args={}){
  const {data,error}=await db.rpc(name,args);
  if(error)throw error;
  return data;
 }
+
 function esc(s){
- return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
 }
+
+function saved(key){
+ return localStorage.getItem(key)||sessionStorage.getItem(key)||'';
+}
+
+function saveSession(){
+ localStorage.setItem('mq_room',room);
+ localStorage.setItem('mq_token',token);
+ localStorage.setItem('mq_role',role);
+ localStorage.setItem('mq_player',playerId||'');
+ if(role==='host'&&libraryToken){
+  localStorage.setItem('mq_library_token',libraryToken);
+ }
+}
+
+function clearSession(){
+ ['mq_room','mq_token','mq_role','mq_player','mq_library_token']
+ .forEach(k=>localStorage.removeItem(k));
+}
+
+function updateContinueButton(){
+ const valid=saved('mq_room')&&saved('mq_token')&&saved('mq_role');
+ $('continueBtn').classList.toggle('hidden',!valid);
+}
+
+function goHome(){
+ stopAudio();
+ if(poll){clearInterval(poll);poll=null;}
+ show('home');
+ updateContinueButton();
+ msg('');
+}
+
 function renderPlayers(target,players){
- $(target).innerHTML=(players||[]).map(p=>`<div class="player"><strong>${esc(p.display_name)}</strong><div class="score">${Number(p.score)||0}</div></div>`).join('')||'<p class="muted">Гравців поки немає.</p>';
+ $(target).innerHTML=(players||[]).map(p=>`
+  <div class="player">
+   <strong>${esc(p.display_name)}</strong>
+   <div class="score">${Number(p.score)||0}</div>
+  </div>
+ `).join('')||'<p class="muted">Гравців поки немає.</p>';
 }
+
 function category(block){
  let c=categories[Number(block)];
  return c?`<span class="${c[1]}">${c[0]}</span>`:'';
 }
 
-/* КЕРУВАННЯ БАЛАМИ */
 function renderHostPlayers(players){
  $('hostPlayers').innerHTML=(players||[]).map(p=>`
   <div class="player">
@@ -168,52 +259,22 @@ function renderHostPlayers(players){
   </div>
  `).join('')||'<p class="muted">Гравців поки немає.</p>';
 }
-async function scorePlayer(playerId,points){
+
+async function scorePlayer(id,points){
  try{
   await rpc('host_score_player',{
    p_code:room,
    p_token:token,
-   p_player:playerId,
+   p_player:id,
    p_points:points
   });
   msg('Бали змінено: '+points);
   await refresh();
- }catch(e){msg('Помилка нарахування балів: '+e.message)}
+ }catch(e){
+  msg('Помилка нарахування балів: '+e.message);
+ }
 }
 
-/* ЗБЕРЕЖЕННЯ ТА ВІДНОВЛЕННЯ СЕСІЇ */
-function saveSession(){
- localStorage.setItem('mq_room',room);
- localStorage.setItem('mq_token',token);
- localStorage.setItem('mq_role',role);
- localStorage.setItem('mq_player',playerId||'');
-}
-function saved(key){
- return localStorage.getItem(key)||sessionStorage.getItem(key)||'';
-}
-async function restoreSession(){
- room=saved('mq_room');
- token=saved('mq_token');
- role=saved('mq_role');
- playerId=saved('mq_player');
- libraryToken=saved('mq_library_token');
-
- if(!room||!token||!role)return;
-
- if(role==='host'){
-  $('hostCode').textContent='КОД: '+room;
-  if(libraryToken)$('libraryToken').value=libraryToken;
-  show('host');
- }else if(role==='player'){
-  $('playerCode').textContent='КІМНАТА: '+room;
-  show('player');
- }else return;
-
- msg('Повертаємо тебе до попередньої гри…');
- startPolling();
-}
-
-/* СТВОРЕННЯ КІМНАТИ */
 async function createRoom(){
  try{
   libraryToken=$('libraryToken').value.trim();
@@ -226,43 +287,81 @@ async function createRoom(){
   playerId='';
   saveSession();
 
-  localStorage.setItem('mq_library_token',libraryToken);
-
   $('roomCode').textContent=room;
   $('roomCreated').classList.remove('hidden');
   $('hostCode').textContent='КОД: '+room;
+  $('startGameBtn').classList.remove('hidden');
+  $('startGameBtn').disabled=false;
+  $('hostGame').classList.add('hidden');
 
   show('host');
   startPolling();
   msg('Кімнату створено. Чекаємо на гравців.');
- }catch(e){msg('Помилка: '+e.message)}
+ }catch(e){
+  msg('Помилка: '+e.message);
+ }
 }
 
-/* ПРИЄДНАННЯ ГРАВЦЯ */
 async function joinRoom(){
  try{
   const name=$('playerName').value.trim();
   const code=$('joinCode').value.trim().toUpperCase();
   if(!name||!code)throw Error('Вкажи ім’я та код кімнати.');
 
-  const x=await rpc('join_quiz_room',{p_code:code,p_name:name});
+  const x=await rpc('join_quiz_room',{
+   p_code:code,
+   p_name:name
+  });
+
   room=code;
   token=x.player_token;
   playerId=x.player_id;
   role='player';
+  libraryToken='';
   saveSession();
 
   $('playerCode').textContent='КІМНАТА: '+room;
   show('player');
   startPolling();
   msg('Ти приєднався до гри!');
- }catch(e){msg('Помилка: '+e.message)}
+ }catch(e){
+  msg('Помилка: '+e.message);
+ }
 }
 
-/* ПОЧАТОК ГРИ */
+async function continueSession(){
+ try{
+  room=saved('mq_room');
+  token=saved('mq_token');
+  role=saved('mq_role');
+  playerId=saved('mq_player');
+  libraryToken=saved('mq_library_token');
+
+  if(!room||!token||!role)throw Error('Не знайдено збереженої гри.');
+
+  if(role==='host'){
+   $('hostCode').textContent='КОД: '+room;
+   $('hostGame').classList.add('hidden');
+   $('startGameBtn').disabled=false;
+   $('startGameBtn').classList.remove('hidden');
+   show('host');
+  }else if(role==='player'){
+   $('playerCode').textContent='КІМНАТА: '+room;
+   show('player');
+  }else{
+   throw Error('Невідома роль збереженої гри.');
+  }
+
+  startPolling();
+  msg('Підключаємося до попередньої гри…');
+ }catch(e){
+  msg('Не вдалося відновити гру: '+e.message);
+ }
+}
+
 async function startGame(){
  try{
-  libraryToken=saved('mq_library_token')||$('libraryToken').value.trim();
+  libraryToken=libraryToken||saved('mq_library_token')||$('libraryToken').value.trim();
   if(!libraryToken)throw Error('Потрібен токен бібліотеки.');
 
   const x=await rpc('host_start_library_session',{
@@ -275,7 +374,9 @@ async function startGame(){
   $('startGameBtn').disabled=true;
   msg('Гру розпочато! Перший хід — '+(x.current_player_name||'гравець'));
   await refresh();
- }catch(e){msg('Не вдалося почати гру: '+e.message)}
+ }catch(e){
+  msg('Не вдалося почати гру: '+e.message);
+ }
 }
 
 function startPolling(){
@@ -284,7 +385,6 @@ function startPolling(){
  poll=setInterval(refresh,1800);
 }
 
-/* ОНОВЛЕННЯ СТАНУ ГРИ */
 async function refresh(){
  if(refreshing||!room||!token)return;
  refreshing=true;
@@ -295,7 +395,6 @@ async function refresh(){
    p_token:token
   });
   currentState=s;
-
   const players=s.players||[];
 
   if(role==='host'){
@@ -312,7 +411,6 @@ async function refresh(){
    if(s.session_active)renderHostState(s);
   }else{
    renderPlayers('playerScores',players);
-
    if(s.session_active){
     renderPlayerState(s);
    }else{
@@ -327,7 +425,6 @@ async function refresh(){
  }
 }
 
-/* ЕКРАН ВЕДУЧОГО */
 function renderHostState(s){
  const p=(s.players||[]).find(x=>x.id===s.current_player_id);
  $('hostTurn').textContent='Хід: '+(p?.display_name||'—');
@@ -344,7 +441,6 @@ function renderHostState(s){
 
  $('hostCategory').innerHTML=category(s.block);
  $('hostQuestion').textContent=s.question_text||`Завдання №${s.task}`;
-
  $('playBtn').disabled=false;
  $('revealBtn').disabled=!!s.answer_revealed;
  $('completeBtn').disabled=!s.answer_revealed;
@@ -365,7 +461,6 @@ function renderHostState(s){
  }
 }
 
-/* ЕКРАН ГРАВЦЯ */
 function renderPlayerState(s){
  const myTurn=s.current_player_id===s.my_player_id;
  const hasTask=!!s.task_id;
@@ -398,7 +493,6 @@ function renderPlayerState(s){
  }
 }
 
-/* ВИБІР ЗАВДАННЯ */
 async function chooseTask(){
  try{
   if(!currentState?.session_active)throw Error('Гра ще не почалася.');
@@ -411,10 +505,11 @@ async function chooseTask(){
 
   msg('Завдання обрано!');
   await refresh();
- }catch(e){msg('Не вдалося обрати завдання: '+e.message)}
+ }catch(e){
+  msg('Не вдалося обрати завдання: '+e.message);
+ }
 }
 
-/* ВІДКРИТТЯ ВІДПОВІДІ */
 async function revealAnswer(){
  try{
   const x=await rpc('host_reveal_library_answer',{
@@ -427,14 +522,14 @@ async function revealAnswer(){
   $('revealBtn').disabled=true;
   $('completeBtn').disabled=false;
   await refresh();
- }catch(e){msg('Не вдалося відкрити відповідь: '+e.message)}
+ }catch(e){
+  msg('Не вдалося відкрити відповідь: '+e.message);
+ }
 }
 
-/* ЗАВЕРШЕННЯ ЗАВДАННЯ */
 async function completeTask(){
  try{
   stopAudio();
-
   await rpc('host_complete_task',{
    p_room_code:room,
    p_host_token:token
@@ -443,13 +538,13 @@ async function completeTask(){
   lastTaskId=null;
   audioLoadedFor='';
   $('hostAnswer').classList.add('hidden');
-
   await refresh();
   msg('Завдання завершено. Можна передавати хід.');
- }catch(e){msg('Не вдалося завершити: '+e.message)}
+ }catch(e){
+  msg('Не вдалося завершити: '+e.message);
+ }
 }
 
-/* НАСТУПНИЙ ГРАВЕЦЬ */
 async function nextPlayer(){
  try{
   if(currentState?.task_id)throw Error('Спочатку заверши поточне завдання.');
@@ -461,10 +556,11 @@ async function nextPlayer(){
 
   msg('Наступний гравець: '+(x.next_player_name||'готовий'));
   await refresh();
- }catch(e){msg('Не вдалося передати хід: '+e.message)}
+ }catch(e){
+  msg('Не вдалося передати хід: '+e.message);
+ }
 }
 
-/* ВІДТВОРЕННЯ МУЗИКИ */
 async function playTask(){
  try{
   const s=currentState;
@@ -475,6 +571,9 @@ async function playTask(){
   }
 
   if(audioLoadedFor!==s.task_id){
+   const activeLibraryToken=libraryToken||saved('mq_library_token');
+   if(!activeLibraryToken)throw Error('Не знайдено токен бібліотеки. Повернися до входу ведучого.');
+
    const res=await fetch(SUPABASE_URL+'/functions/v1/get-library-audio',{
     method:'POST',
     headers:{
@@ -484,7 +583,7 @@ async function playTask(){
     },
     body:JSON.stringify({
      quiz_id:QUIZ_ID,
-     token:libraryToken||saved('mq_library_token'),
+     token:activeLibraryToken,
      block:s.block,
      task:s.task
     })
@@ -499,7 +598,9 @@ async function playTask(){
 
   await $('hostAudio').play();
   startTimer(Number(s.block)===2?1:10);
- }catch(e){msg('Аудіо: '+e.message)}
+ }catch(e){
+  msg('Аудіо: '+e.message);
+ }
 }
 
 function startTimer(seconds){
@@ -525,8 +626,10 @@ window.addEventListener('beforeunload',()=>{
  if(poll)clearInterval(poll);
 });
 
-/* АВТОМАТИЧНЕ ВІДНОВЛЕННЯ ПРИ ВІДКРИТТІ СТОРІНКИ */
-restoreSession();
+// Головна сторінка завжди відкривається першою.
+// Попередня гра відновлюється тільки після натискання кнопки.
+show('home');
+updateContinueButton();
 </script>
 </body>
 </html>
