@@ -35,14 +35,36 @@ button{
 button:disabled{opacity:.5;cursor:wait}
 #status{margin-top:18px;text-align:center;line-height:1.5}
 .small{font-size:13px;color:#888}
+.section{
+  margin-top:24px;
+  padding:15px;
+  border:1px solid #34345b;
+  border-radius:12px;
+}
+.section h3{
+  margin:0 0 8px;
+  color:#00eaff;
+}
+.section.disabled{
+  opacity:.45;
+}
+.note{
+  color:#aaa;
+  font-size:13px;
+  line-height:1.5;
+  margin:8px 0;
+  text-align:left;
+}
 </style>
 </head>
 <body>
 <main>
+
 <h1>🎵 MUSIC QUIZ</h1>
 <p>Керування музичною бібліотекою</p>
 
 <form id="uploadForm">
+
 <label>ID бібліотеки</label>
 <input name="quiz_id"
 value="9dc12a3b-52c6-4928-aedc-cdd5de6ddc05"
@@ -82,17 +104,47 @@ placeholder="Текст, який побачать гравці після ві�
 <label>Виконавець</label>
 <input name="artist" placeholder="Ім'я виконавця">
 
-<label>Аудіофайл (до 20 МБ)</label>
-<input name="file" type="file"
-accept="audio/*" required>
+<div class="section">
+<h3>🎧 Основне аудіо</h3>
+<p class="note">
+Фрагмент, який гравці слухають під час вгадування.
+Можна не вибирати, якщо оновлюєш тільки відповідь.
+</p>
+
+<label>Основний аудіофайл (до 20 МБ)</label>
+<input name="file" id="primaryFile" type="file"
+accept="audio/*">
+</div>
+
+<div class="section" id="answerSection">
+<h3>🎤 Аудіо після відкриття відповіді</h3>
+<p class="note">
+Цей фрагмент призначений для автоматичного відтворення
+після відкриття правильної відповіді.
+</p>
+
+<label>Додатковий аудіофайл (до 20 МБ)</label>
+<input name="answer_file" id="answerFile" type="file"
+accept="audio/*">
+
+<label>Текст приспіву / додаткової відповіді</label>
+<textarea name="answer_audio_text" id="answerAudioText"
+placeholder="Встав текст приспіву"></textarea>
+</div>
 
 <button id="submitBtn" type="submit">
-Завантажити в бібліотеку
+Зберегти в бібліотеці
 </button>
+
 </form>
 
 <div id="status"></div>
-<p class="small">Підтримуються MP3, WAV, M4A, AAC, OGG, FLAC.</p>
+
+<p class="small">
+Підтримуються MP3, WAV, M4A, AAC, OGG, FLAC.
+Максимальний розмір кожного файлу — 20 МБ.
+</p>
+
 </main>
 
 <script>
@@ -108,38 +160,77 @@ const task = document.getElementById("task");
 const status = document.getElementById("status");
 const button = document.getElementById("submitBtn");
 
-block.addEventListener("change", () => {
+const primaryFile = document.getElementById("primaryFile");
+const answerFile = document.getElementById("answerFile");
+const answerAudioText = document.getElementById("answerAudioText");
+const answerSection = document.getElementById("answerSection");
+
+function updateBlockFields() {
   const max = block.value <= 2 ? 50 : 30;
+
   task.max = max;
-  task.value = 1;
-});
+
+  if (Number(task.value) > max || !task.value) {
+    task.value = 1;
+  }
+
+  const isYearBlock = block.value === "3";
+
+  answerFile.disabled = isYearBlock;
+  answerAudioText.disabled = isYearBlock;
+  answerSection.classList.toggle("disabled", isYearBlock);
+
+  if (isYearBlock) {
+    answerFile.value = "";
+    answerAudioText.value = "";
+  }
+}
+
+block.addEventListener("change", updateBlockFields);
+
+updateBlockFields();
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const data = new FormData(form);
-  const file = data.get("file");
-  const number = Number(data.get("task"));
+
+  const primary = primaryFile.files[0] || null;
+  const answer = answerFile.files[0] || null;
+
+  const number = Number(task.value);
   const max = Number(task.max);
 
-  if (!file || !file.size) {
-    status.textContent = "Вибери аудіофайл.";
+  if (!primary && !answer && !answerAudioText.value.trim()) {
+    status.textContent =
+      "❌ Вибери хоча б один аудіофайл або введи текст приспіву.";
     return;
   }
 
-  if (file.size > 20 * 1024 * 1024) {
-    status.textContent = "Файл перевищує 20 МБ.";
+  if (block.value === "3" && answer) {
+    status.textContent =
+      "❌ Для блоку «Рік випуску» додаткове аудіо не використовується.";
     return;
   }
 
   if (!Number.isInteger(number) || number < 1 || number > max) {
-    status.textContent = "Перевір номер завдання.";
+    status.textContent = "❌ Перевір номер завдання.";
+    return;
+  }
+
+  if (primary && primary.size > 20 * 1024 * 1024) {
+    status.textContent = "❌ Основний файл перевищує 20 МБ.";
+    return;
+  }
+
+  if (answer && answer.size > 20 * 1024 * 1024) {
+    status.textContent = "❌ Додатковий файл перевищує 20 МБ.";
     return;
   }
 
   button.disabled = true;
-  button.textContent = "Завантаження...";
-  status.textContent = "Завантажуємо музику...";
+  button.textContent = "Збереження...";
+  status.textContent = "Завантажуємо дані в бібліотеку...";
 
   try {
     const response = await fetch(
@@ -159,19 +250,36 @@ form.addEventListener("submit", async (event) => {
       throw new Error(result.error || "Помилка завантаження");
     }
 
-    status.textContent =
-      "✅ " + result.message +
-      " — блок " + result.block +
-      ", завдання " + result.task;
+    const saved = [];
 
-    form.elements.file.value = "";
+    if (result.primary_audio_saved) {
+      saved.push("основне аудіо");
+    }
+
+    if (result.answer_audio_saved) {
+      saved.push("додаткове аудіо");
+    }
+
+    if (result.answer_text_saved) {
+      saved.push("текст приспіву");
+    }
+
+    status.textContent =
+      "✅ Збережено: " + (saved.join(", ") || "дані") +
+      ". Блок " + result.block +
+      ", завдання " + result.task + ".";
+
+    primaryFile.value = "";
+    answerFile.value = "";
+
   } catch (error) {
     status.textContent = "❌ " + error.message;
   } finally {
     button.disabled = false;
-    button.textContent = "Завантажити в бібліотеку";
+    button.textContent = "Зберегти в бібліотеці";
   }
 });
 </script>
+
 </body>
 </html>
