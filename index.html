@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -38,6 +37,9 @@ input{width:100%;background:#08080e;color:white;border:1px solid #494354;margin:
 .score{font-size:27px;color:var(--green);font-weight:bold}
 .big{font-size:clamp(25px,5vw,42px);font-weight:900;text-align:center;margin:24px 0;line-height:1.2}
 .answer{border:1px solid var(--green);box-shadow:0 0 20px #39ff8833;padding:16px;border-radius:13px;margin:14px 0;font-size:21px;text-align:center}
+.answer-meta{border:1px solid var(--blue);background:#0b1118;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 0 18px #43d9ff22}
+.answer-meta .song-title{font-size:20px;font-weight:800;color:#fff}
+.answer-meta .artist{color:var(--blue);margin-top:5px;font-weight:700}
 .timer{font-size:30px;font-weight:bold;color:var(--green)}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
 .actions button{flex:1;min-width:65px}
@@ -118,6 +120,11 @@ hr{border:0;border-top:1px solid #343040;margin:18px 0}
   <div id="hostQuestion" class="big">Гравець обирає завдання…</div>
   <div id="hostAnswer" class="answer hidden"></div>
   <audio id="hostAudio" preload="none" controls style="width:100%"></audio>
+  <div id="answerAudioPanel" class="answer-meta hidden">
+   <div id="answerSongTitle" class="song-title"></div>
+   <div id="answerArtist" class="artist"></div>
+   <audio id="answerAudio" preload="none" controls style="width:100%;margin-top:12px"></audio>
+  </div>
   <div class="actions" style="margin-top:14px">
    <button id="playBtn" onclick="playTask()">▶ ЗАПУСТИТИ МУЗИКУ</button>
    <button class="secondary" onclick="stopAudio()">■ СТОП</button>
@@ -169,7 +176,7 @@ const QUIZ_ID='9dc12a3b-52c6-4928-aedc-cdd5de6ddc05';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let room='',token='',role='',playerId='',libraryToken='';
-let poll=null,lastTaskId=null,audioLoadedFor='',refreshing=false;
+let poll=null,lastTaskId=null,audioLoadedFor='',refreshing=false,loadedAudioData=null;
 let currentState=null,remaining=10,timer=null;
 
 const $=id=>document.getElementById(id);
@@ -274,8 +281,7 @@ async function scorePlayer(id,points){
   msg('Помилка нарахування балів: '+e.message);
  }
 }
-
-async function createRoom(){
+ async function createRoom(){
  try{
   libraryToken=$('libraryToken').value.trim();
   if(!libraryToken)throw Error('Введи токен доступу до бібліотеки.');
@@ -455,8 +461,16 @@ function renderHostState(s){
  if(lastTaskId!==s.task_id){
   lastTaskId=s.task_id;
   audioLoadedFor='';
+  loadedAudioData=null;
+  $('hostAudio').pause();
   $('hostAudio').removeAttribute('src');
   $('hostAudio').load();
+  $('answerAudio').pause();
+  $('answerAudio').removeAttribute('src');
+  $('answerAudio').load();
+  $('answerAudioPanel').classList.add('hidden');
+  $('answerSongTitle').textContent='';
+  $('answerArtist').textContent='';
   $('hostTimer').textContent=Number(s.block)===2?'1':'10';
  }
 }
@@ -509,8 +523,7 @@ async function chooseTask(){
   msg('Не вдалося обрати завдання: '+e.message);
  }
 }
-
-async function revealAnswer(){
+ async function revealAnswer(){
  try{
   const x=await rpc('host_reveal_library_answer',{
    p_room_code:room,
@@ -521,6 +534,40 @@ async function revealAnswer(){
   $('hostAnswer').classList.remove('hidden');
   $('revealBtn').disabled=true;
   $('completeBtn').disabled=false;
+
+  // Другий аудіофрагмент використовується в блоках 1, 2 та 4.
+  const s=currentState;
+  if(s?.task_id&&Number(s.block)!==3){
+   try{
+    const data=await getTaskAudioData(s);
+    $('answerSongTitle').textContent=data.song_title||'';
+    $('answerArtist').textContent=data.artist||'';
+
+    const hasDetails=!!(
+     data.song_title||
+     data.artist||
+     data.answer_audio_url
+    );
+
+    $('answerAudioPanel').classList.toggle('hidden',!hasDetails);
+
+    if(data.answer_audio_url){
+     $('answerAudio').src=data.answer_audio_url;
+     try{
+      await $('answerAudio').play();
+      msg('Відповідь відкрита. Відтворюється другий аудіофрагмент.');
+     }catch(playError){
+      msg('Відповідь відкрита. Натисни ▶ на другому аудіо, якщо браузер заблокував автозапуск.');
+     }
+    }
+   }catch(audioError){
+    $('answerAudioPanel').classList.add('hidden');
+    msg('Відповідь відкрита, але друге аудіо не завантажилося: '+audioError.message);
+   }
+  }else{
+   $('answerAudioPanel').classList.add('hidden');
+  }
+
   await refresh();
  }catch(e){
   msg('Не вдалося відкрити відповідь: '+e.message);
@@ -537,6 +584,10 @@ async function completeTask(){
 
   lastTaskId=null;
   audioLoadedFor='';
+  loadedAudioData=null;
+  $('answerAudioPanel').classList.add('hidden');
+  $('answerAudio').removeAttribute('src');
+  $('answerAudio').load();
   $('hostAnswer').classList.add('hidden');
   await refresh();
   msg('Завдання завершено. Можна передавати хід.');
@@ -561,37 +612,52 @@ async function nextPlayer(){
  }
 }
 
+async function getTaskAudioData(s){
+ if(loadedAudioData?.taskId===s.task_id)return loadedAudioData;
+
+ const activeLibraryToken=libraryToken||saved('mq_library_token');
+ if(!activeLibraryToken){
+  throw Error('Не знайдено токен бібліотеки. Повернися до входу ведучого.');
+ }
+
+ const res=await fetch(SUPABASE_URL+'/functions/v1/get-library-audio',{
+  method:'POST',
+  headers:{
+   'Content-Type':'application/json',
+   'apikey':SUPABASE_KEY,
+   'Authorization':'Bearer '+SUPABASE_KEY
+  },
+  body:JSON.stringify({
+   quiz_id:QUIZ_ID,
+   token:activeLibraryToken,
+   block:s.block,
+   task:s.task
+  })
+ });
+
+ const data=await res.json();
+ if(!res.ok||!data.success){
+  throw Error(data.error||'Не вдалося отримати аудіо.');
+ }
+
+ loadedAudioData={...data,taskId:s.task_id};
+ return loadedAudioData;
+}
+
 async function playTask(){
  try{
   const s=currentState;
-  if(!s?.task_id)throw Error('Спочатку дочекайся, поки гравець обере завдання.');
+  if(!s?.task_id){
+   throw Error('Спочатку дочекайся, поки гравець обере завдання.');
+  }
 
   if(Number(s.block)===4&&!s.answer_revealed){
    throw Error('У блоці «Пропущені слова» спочатку покажи відповідь.');
   }
 
+  const data=await getTaskAudioData(s);
+
   if(audioLoadedFor!==s.task_id){
-   const activeLibraryToken=libraryToken||saved('mq_library_token');
-   if(!activeLibraryToken)throw Error('Не знайдено токен бібліотеки. Повернися до входу ведучого.');
-
-   const res=await fetch(SUPABASE_URL+'/functions/v1/get-library-audio',{
-    method:'POST',
-    headers:{
-     'Content-Type':'application/json',
-     'apikey':SUPABASE_KEY,
-     'Authorization':'Bearer '+SUPABASE_KEY
-    },
-    body:JSON.stringify({
-     quiz_id:QUIZ_ID,
-     token:activeLibraryToken,
-     block:s.block,
-     task:s.task
-    })
-   });
-
-   const data=await res.json();
-   if(!res.ok||!data.success)throw Error(data.error||'Не вдалося отримати аудіо.');
-
    $('hostAudio').src=data.audio_url;
    audioLoadedFor=s.task_id;
   }
@@ -620,14 +686,16 @@ function stopAudio(){
  timer=null;
  $('hostAudio').pause();
  $('hostAudio').currentTime=0;
+ $('answerAudio').pause();
+ $('answerAudio').currentTime=0;
 }
 
 window.addEventListener('beforeunload',()=>{
  if(poll)clearInterval(poll);
 });
 
-// Головна сторінка завжди відкривається першою.
-// Попередня гра відновлюється тільки після натискання кнопки.
+// Головна сторінка відкривається першою.
+// Попередня гра відновлюється після натискання кнопки.
 show('home');
 updateContinueButton();
 </script>
