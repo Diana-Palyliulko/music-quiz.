@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -6,20 +7,65 @@
 <title>MUSIC QUIZ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#050509;--panel:#101018;--muted:#a6a6b5;--green:#39ff88;--red:#ff405f;--pink:#ff54c8;--blue:#43d9ff}
+:root{
+  --bg:#050509;
+  --panel:#101018;
+  --muted:#a6a6b5;
+  --green:#39ff88;
+  --red:#ff405f;
+  --pink:#ff54c8;
+  --blue:#43d9ff
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#171027 0,#080810 48%,#030306 100%);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding:16px}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at top,#171027 0,#080810 48%,#030306 100%);
+  color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  padding:16px
+}
 main{max-width:980px;margin:22px auto}
-h1{font-size:clamp(32px,7vw,54px);letter-spacing:4px;text-align:center;margin:14px 0 4px;text-shadow:0 0 14px #c34cff,0 0 32px #7020a8}
+h1{
+  font-size:clamp(32px,7vw,54px);
+  letter-spacing:4px;
+  text-align:center;
+  margin:14px 0 4px;
+  text-shadow:0 0 14px #c34cff,0 0 32px #7020a8
+}
 .sub{text-align:center;color:#aaa9ba;margin:0 0 26px}
-.panel{background:linear-gradient(145deg,#151521,#0d0d15);border:1px solid #393044;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 0 22px #8b36a51a,inset 0 0 20px #ffffff05}
+.panel{
+  background:linear-gradient(145deg,#151521,#0d0d15);
+  border:1px solid #393044;
+  border-radius:20px;
+  padding:20px;
+  margin:14px 0;
+  box-shadow:0 0 22px #8b36a51a,inset 0 0 20px #ffffff05
+}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.card{background:#10101b;border:1px solid #55506a;border-radius:17px;padding:25px 14px;text-align:center;cursor:pointer;transition:.2s;min-height:150px}
+.card{
+  background:#10101b;
+  border:1px solid #55506a;
+  border-radius:17px;
+  padding:25px 14px;
+  text-align:center;
+  cursor:pointer;
+  transition:.2s;
+  min-height:150px
+}
 .card:hover{transform:translateY(-3px);border-color:#e05aff;box-shadow:0 0 22px #b33dff55}
 .card span{font-size:42px}
 .card h2{letter-spacing:2px}
 button,input{font:inherit;border-radius:11px;padding:13px}
-button{border:1px solid #c65aff;background:#8d35bd;color:white;font-weight:800;cursor:pointer;transition:.18s;box-shadow:0 0 13px #b83cff33}
+button{
+  border:1px solid #c65aff;
+  background:#8d35bd;
+  color:white;
+  font-weight:800;
+  cursor:pointer;
+  transition:.18s;
+  box-shadow:0 0 13px #b83cff33
+}
 button:hover{filter:brightness(1.2);transform:translateY(-1px);box-shadow:0 0 20px #b83cff77}
 button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
 input{width:100%;background:#08080e;color:white;border:1px solid #494354;margin:6px 0}
@@ -43,16 +89,82 @@ input{width:100%;background:#08080e;color:white;border:1px solid #494354;margin:
 .timer{font-size:30px;font-weight:bold;color:var(--green)}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
 .actions button{flex:1;min-width:65px}
-.category{font-weight:bold;letter-spacing:1px;text-align:center;margin:10px}
+
+/* ВИРАЗНІ КОЛЬОРОВІ ЗАГОЛОВКИ БЛОКІВ */
+.category{
+  font-weight:900;
+  letter-spacing:1.5px;
+  text-align:center;
+  margin:16px 0 12px;
+  line-height:1.25
+}
+.category span{
+  display:inline-block;
+  padding:12px 20px;
+  border:2px solid currentColor;
+  border-radius:14px;
+  font-size:clamp(21px,5.2vw,32px);
+  text-shadow:0 0 10px currentColor;
+  background:#08080e
+}
+.category .green{
+  color:var(--green);
+  background:#092016;
+  border-color:var(--green);
+  box-shadow:0 0 18px #39ff8855,inset 0 0 14px #39ff8818
+}
+.category .red{
+  color:var(--red);
+  background:#260b13;
+  border-color:var(--red);
+  box-shadow:0 0 18px #ff405f55,inset 0 0 14px #ff405f18
+}
+.category .pink{
+  color:var(--pink);
+  background:#260d22;
+  border-color:var(--pink);
+  box-shadow:0 0 18px #ff54c855,inset 0 0 14px #ff54c818
+}
+.category .blue{
+  color:var(--blue);
+  background:#071d27;
+  border-color:var(--blue);
+  box-shadow:0 0 18px #43d9ff55,inset 0 0 14px #43d9ff18
+}
+#hostQuestion{
+  font-size:clamp(20px,4.2vw,30px);
+  line-height:1.3;
+  margin:16px 0
+}
+#currentTask{
+  font-size:clamp(19px,4vw,27px);
+  line-height:1.3;
+  margin:16px 0;
+  color:#e7e5ef;
+  letter-spacing:1px
+}
+#hostGame{border-color:#55406a}
+#hostGame .row>h2{
+  font-size:clamp(17px,3.8vw,23px);
+  letter-spacing:1px
+}
 #message{min-height:22px;text-align:center;color:#ffcf70}
 hr{border:0;border-top:1px solid #343040;margin:18px 0}
 .home-actions{margin-top:16px;display:grid;gap:10px}
 @media(max-width:580px){
- body{padding:9px}
- .grid{grid-template-columns:1fr}
- .panel{padding:15px}
- .card{min-height:120px}
- .actions button{min-width:calc(50% - 9px)}
+  body{padding:9px}
+  .grid{grid-template-columns:1fr}
+  .panel{padding:15px}
+  .card{min-height:120px}
+  .actions button{min-width:calc(50% - 9px)}
+  .category{margin:14px 0 10px}
+  .category span{
+    width:100%;
+    padding:12px 10px;
+    font-size:clamp(20px,6vw,27px)
+  }
+  #hostQuestion{font-size:clamp(19px,5vw,25px)}
+  #currentTask{font-size:clamp(18px,4.8vw,24px)}
 }
 </style>
 </head>
@@ -62,108 +174,108 @@ hr{border:0;border-top:1px solid #343040;margin:18px 0}
 <p class="sub">Відчуй ритм. Вгадай хіт. Забери перемогу.</p>
 
 <section id="home" class="panel">
- <div class="grid">
-  <div class="card" onclick="show('hostStart')">
-   <span>🎤</span><h2>ВЕДУЧИЙ</h2>
-   <p class="muted">Створити нову кімнату</p>
+  <div class="grid">
+    <div class="card" onclick="show('hostStart')">
+      <span>🎤</span><h2>ВЕДУЧИЙ</h2>
+      <p class="muted">Створити нову кімнату</p>
+    </div>
+    <div class="card" onclick="show('playerStart')">
+      <span>🎧</span><h2>ГРАВЕЦЬ</h2>
+      <p class="muted">Приєднатися зі свого телефона</p>
+    </div>
   </div>
-  <div class="card" onclick="show('playerStart')">
-   <span>🎧</span><h2>ГРАВЕЦЬ</h2>
-   <p class="muted">Приєднатися зі свого телефона</p>
+  <div class="home-actions">
+    <button id="continueBtn" class="green hidden" onclick="continueSession()">↩ ПРОДОВЖИТИ ПОПЕРЕДНЮ ГРУ</button>
   </div>
- </div>
- <div class="home-actions">
-  <button id="continueBtn" class="green hidden" onclick="continueSession()">↩ ПРОДОВЖИТИ ПОПЕРЕДНЮ ГРУ</button>
- </div>
 </section>
 
 <section id="hostStart" class="panel hidden">
- <h2>🎤 Нова гра</h2>
- <label class="muted">Токен доступу до музичної бібліотеки</label>
- <input id="libraryToken" type="password" autocomplete="off" placeholder="Встав токен бібліотеки">
- <button onclick="createRoom()">СТВОРИТИ КІМНАТУ</button>
- <div id="roomCreated" class="answer hidden">
-  Код кімнати: <strong id="roomCode"></strong>
-  <p class="muted">Передай код гравцям. Коли всі приєднаються — запускай гру.</p>
- </div>
- <button class="secondary" onclick="show('home')">НАЗАД</button>
+  <h2>🎤 Нова гра</h2>
+  <label class="muted">Токен доступу до музичної бібліотеки</label>
+  <input id="libraryToken" type="password" autocomplete="off" placeholder="Встав токен бібліотеки">
+  <button onclick="createRoom()">СТВОРИТИ КІМНАТУ</button>
+  <div id="roomCreated" class="answer hidden">
+    Код кімнати: <strong id="roomCode"></strong>
+    <p class="muted">Передай код гравцям. Коли всі приєднаються — запускай гру.</p>
+  </div>
+  <button class="secondary" onclick="show('home')">НАЗАД</button>
 </section>
 
 <section id="playerStart" class="panel hidden">
- <h2>🎧 Приєднатися до гри</h2>
- <input id="playerName" maxlength="30" placeholder="Твоє ім’я">
- <input id="joinCode" maxlength="6" placeholder="Код кімнати">
- <button onclick="joinRoom()">ПРИЄДНАТИСЯ</button>
- <button class="secondary" onclick="show('home')">НАЗАД</button>
+  <h2>🎧 Приєднатися до гри</h2>
+  <input id="playerName" maxlength="30" placeholder="Твоє ім’я">
+  <input id="joinCode" maxlength="6" placeholder="Код кімнати">
+  <button onclick="joinRoom()">ПРИЄДНАТИСЯ</button>
+  <button class="secondary" onclick="show('home')">НАЗАД</button>
 </section>
 
 <section id="host" class="hidden">
- <div class="panel">
-  <div class="row">
-   <h2>🎤 ПУЛЬТ ВЕДУЧОГО</h2>
-   <strong id="hostCode" class="status"></strong>
+  <div class="panel">
+    <div class="row">
+      <h2>🎤 ПУЛЬТ ВЕДУЧОГО</h2>
+      <strong id="hostCode" class="status"></strong>
+    </div>
+    <p id="hostStatus" class="muted">Очікуємо гравців…</p>
+    <div id="hostPlayers" class="players"></div>
+    <hr>
+    <button id="startGameBtn" onclick="startGame()">ПОЧАТИ ГРУ</button>
+    <button class="secondary" onclick="goHome()">НА ГОЛОВНУ</button>
   </div>
-  <p id="hostStatus" class="muted">Очікуємо гравців…</p>
-  <div id="hostPlayers" class="players"></div>
-  <hr>
-  <button id="startGameBtn" onclick="startGame()">ПОЧАТИ ГРУ</button>
-  <button class="secondary" onclick="goHome()">НА ГОЛОВНУ</button>
- </div>
 
- <div id="hostGame" class="panel hidden">
-  <div class="row">
-   <h2>ПОТОЧНЕ ЗАВДАННЯ</h2>
-   <div class="timer" id="hostTimer">10</div>
+  <div id="hostGame" class="panel hidden">
+    <div class="row">
+      <h2>ПОТОЧНЕ ЗАВДАННЯ</h2>
+      <div class="timer" id="hostTimer">10</div>
+    </div>
+    <div id="hostTurn" class="status"></div>
+    <div id="hostCategory" class="category"></div>
+    <div id="hostQuestion" class="big">Гравець обирає завдання…</div>
+    <div id="hostAnswer" class="answer hidden"></div>
+    <audio id="hostAudio" preload="none" controls style="width:100%"></audio>
+    <div id="answerAudioPanel" class="answer-meta hidden">
+      <div id="answerSongTitle" class="song-title"></div>
+      <div id="answerArtist" class="artist"></div>
+      <audio id="answerAudio" preload="none" controls style="width:100%;margin-top:12px"></audio>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button id="playBtn" onclick="playTask()">▶ ЗАПУСТИТИ МУЗИКУ</button>
+      <button class="secondary" onclick="stopAudio()">■ СТОП</button>
+      <button class="blue" id="revealBtn" onclick="revealAnswer()">ПОКАЗАТИ ВІДПОВІДЬ</button>
+      <button class="green" id="completeBtn" onclick="completeTask()">ЗАВЕРШИТИ ЗАВДАННЯ</button>
+    </div>
+    <hr>
+    <div class="row">
+      <strong>Керування чергою</strong>
+      <button class="secondary" onclick="nextPlayer()">НАСТУПНИЙ ГРАВЕЦЬ →</button>
+    </div>
+    <p class="muted">Спочатку заверши поточне завдання. Після цього передай хід наступному гравцю.</p>
   </div>
-  <div id="hostTurn" class="status"></div>
-  <div id="hostCategory" class="category"></div>
-  <div id="hostQuestion" class="big">Гравець обирає завдання…</div>
-  <div id="hostAnswer" class="answer hidden"></div>
-  <audio id="hostAudio" preload="none" controls style="width:100%"></audio>
-  <div id="answerAudioPanel" class="answer-meta hidden">
-   <div id="answerSongTitle" class="song-title"></div>
-   <div id="answerArtist" class="artist"></div>
-   <audio id="answerAudio" preload="none" controls style="width:100%;margin-top:12px"></audio>
-  </div>
-  <div class="actions" style="margin-top:14px">
-   <button id="playBtn" onclick="playTask()">▶ ЗАПУСТИТИ МУЗИКУ</button>
-   <button class="secondary" onclick="stopAudio()">■ СТОП</button>
-   <button class="blue" id="revealBtn" onclick="revealAnswer()">ПОКАЗАТИ ВІДПОВІДЬ</button>
-   <button class="green" id="completeBtn" onclick="completeTask()">ЗАВЕРШИТИ ЗАВДАННЯ</button>
-  </div>
-  <hr>
-  <div class="row">
-   <strong>Керування чергою</strong>
-   <button class="secondary" onclick="nextPlayer()">НАСТУПНИЙ ГРАВЕЦЬ →</button>
-  </div>
-  <p class="muted">Спочатку заверши поточне завдання. Після цього передай хід наступному гравцю.</p>
- </div>
 
- <div class="panel">
-  <h3>🏆 Рахунок</h3>
-  <div id="hostScores" class="players"></div>
- </div>
+  <div class="panel">
+    <h3>🏆 Рахунок</h3>
+    <div id="hostScores" class="players"></div>
+  </div>
 </section>
 
 <section id="player" class="hidden">
- <div class="panel" style="text-align:center">
-  <div class="row">
-   <h2>🎧 MUSIC QUIZ</h2>
-   <strong id="playerCode" class="status"></strong>
+  <div class="panel" style="text-align:center">
+    <div class="row">
+      <h2>🎧 MUSIC QUIZ</h2>
+      <strong id="playerCode" class="status"></strong>
+    </div>
+    <div id="playerTurn" class="status"></div>
+    <div id="playerCategory" class="category"></div>
+    <div id="currentTask" class="big">Очікуємо початку гри</div>
+    <p id="playerQuestion" style="font-size:20px"></p>
+    <div id="playerAnswer" class="answer hidden"></div>
+    <button id="chooseBtn" onclick="chooseTask()" disabled>ОБРАТИ ВИПАДКОВЕ ЗАВДАННЯ</button>
+    <p class="muted">Музику запускає ведучий. Тут ти побачиш завдання та правильну відповідь після відкриття.</p>
+    <button class="secondary" onclick="goHome()">НА ГОЛОВНУ</button>
   </div>
-  <div id="playerTurn" class="status"></div>
-  <div id="playerCategory" class="category"></div>
-  <div id="currentTask" class="big">Очікуємо початку гри</div>
-  <p id="playerQuestion" style="font-size:20px"></p>
-  <div id="playerAnswer" class="answer hidden"></div>
-  <button id="chooseBtn" onclick="chooseTask()" disabled>ОБРАТИ ВИПАДКОВЕ ЗАВДАННЯ</button>
-  <p class="muted">Музику запускає ведучий. Тут ти побачиш завдання та правильну відповідь після відкриття.</p>
-  <button class="secondary" onclick="goHome()">НА ГОЛОВНУ</button>
- </div>
- <div class="panel">
-  <h3>🏆 ТАБЛИЦЯ РЕЗУЛЬТАТІВ</h3>
-  <div id="playerScores" class="players"></div>
- </div>
+  <div class="panel">
+    <h3>🏆 ТАБЛИЦЯ РЕЗУЛЬТАТІВ</h3>
+    <div id="playerScores" class="players"></div>
+  </div>
 </section>
 
 <p id="message" class="muted"></p>
@@ -181,517 +293,519 @@ let currentState=null,remaining=10,timer=null;
 
 const $=id=>document.getElementById(id);
 const categories={
- 1:['ВГАДАЙ ЗА 10 СЕКУНД','green'],
- 2:['ВГАДАЙ ЗА 1 СЕКУНДУ','red'],
- 3:['РІК ВИПУСКУ','pink'],
- 4:['ПРОПУЩЕНІ СЛОВА','blue']
+  1:['ВГАДАЙ ЗА 10 СЕКУНД','green'],
+  2:['ВГАДАЙ ЗА 1 СЕКУНДУ','red'],
+  3:['РІК ВИПУСКУ','pink'],
+  4:['ПРОПУЩЕНІ СЛОВА','blue']
 };
 
 function show(id){
- document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));
- $(id).classList.remove('hidden');
+  document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));
+  $(id).classList.remove('hidden');
 }
 
 function msg(t){$('message').textContent=t||'';}
 
 async function rpc(name,args={}){
- const {data,error}=await db.rpc(name,args);
- if(error)throw error;
- return data;
+  const {data,error}=await db.rpc(name,args);
+  if(error)throw error;
+  return data;
 }
 
 function esc(s){
- return String(s??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
+  return String(s??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
 }
 
 function saved(key){
- return localStorage.getItem(key)||sessionStorage.getItem(key)||'';
+  return localStorage.getItem(key)||sessionStorage.getItem(key)||'';
 }
 
 function saveSession(){
- localStorage.setItem('mq_room',room);
- localStorage.setItem('mq_token',token);
- localStorage.setItem('mq_role',role);
- localStorage.setItem('mq_player',playerId||'');
- if(role==='host'&&libraryToken){
-  localStorage.setItem('mq_library_token',libraryToken);
- }
+  localStorage.setItem('mq_room',room);
+  localStorage.setItem('mq_token',token);
+  localStorage.setItem('mq_role',role);
+  localStorage.setItem('mq_player',playerId||'');
+  if(role==='host'&&libraryToken){
+    localStorage.setItem('mq_library_token',libraryToken);
+  }
 }
 
 function clearSession(){
- ['mq_room','mq_token','mq_role','mq_player','mq_library_token']
- .forEach(k=>localStorage.removeItem(k));
+  ['mq_room','mq_token','mq_role','mq_player','mq_library_token']
+  .forEach(k=>localStorage.removeItem(k));
 }
 
 function updateContinueButton(){
- const valid=saved('mq_room')&&saved('mq_token')&&saved('mq_role');
- $('continueBtn').classList.toggle('hidden',!valid);
+  const valid=saved('mq_room')&&saved('mq_token')&&saved('mq_role');
+  $('continueBtn').classList.toggle('hidden',!valid);
 }
 
 function goHome(){
- stopAudio();
- if(poll){clearInterval(poll);poll=null;}
- show('home');
- updateContinueButton();
- msg('');
+  stopAudio();
+  if(poll){clearInterval(poll);poll=null;}
+  show('home');
+  updateContinueButton();
+  msg('');
 }
 
 function renderPlayers(target,players){
- $(target).innerHTML=(players||[]).map(p=>`
-  <div class="player">
-   <strong>${esc(p.display_name)}</strong>
-   <div class="score">${Number(p.score)||0}</div>
-  </div>
- `).join('')||'<p class="muted">Гравців поки немає.</p>';
+  $(target).innerHTML=(players||[]).map(p=>`
+    <div class="player">
+      <strong>${esc(p.display_name)}</strong>
+      <div class="score">${Number(p.score)||0}</div>
+    </div>
+  `).join('')||'<p class="muted">Гравців поки немає.</p>';
 }
 
 function category(block){
- let c=categories[Number(block)];
- return c?`<span class="${c[1]}">${c[0]}</span>`:'';
+  let c=categories[Number(block)];
+  return c?`<span class="${c[1]}">${c[0]}</span>`:'';
 }
 
 function renderHostPlayers(players){
- $('hostPlayers').innerHTML=(players||[]).map(p=>`
-  <div class="player">
-   <strong>${esc(p.display_name)}</strong>
-   <div class="score">${Number(p.score)||0}</div>
-   <div class="actions">
-    <button onclick="scorePlayer('${p.id}',1)">+1</button>
-    <button onclick="scorePlayer('${p.id}',2)">+2</button>
-    <button onclick="scorePlayer('${p.id}',5)">+5</button>
-    <button class="secondary" onclick="scorePlayer('${p.id}',-1)">−1</button>
-   </div>
-  </div>
- `).join('')||'<p class="muted">Гравців поки немає.</p>';
+  $('hostPlayers').innerHTML=(players||[]).map(p=>`
+    <div class="player">
+      <strong>${esc(p.display_name)}</strong>
+      <div class="score">${Number(p.score)||0}</div>
+      <div class="actions">
+        <button onclick="scorePlayer('${p.id}',1)">+1</button>
+        <button onclick="scorePlayer('${p.id}',2)">+2</button>
+        <button onclick="scorePlayer('${p.id}',5)">+5</button>
+        <button class="secondary" onclick="scorePlayer('${p.id}',-1)">−1</button>
+      </div>
+    </div>
+  `).join('')||'<p class="muted">Гравців поки немає.</p>';
 }
 
 async function scorePlayer(id,points){
- try{
-  await rpc('host_score_player',{
-   p_code:room,
-   p_token:token,
-   p_player:id,
-   p_points:points
-  });
-  msg('Бали змінено: '+points);
-  await refresh();
- }catch(e){
-  msg('Помилка нарахування балів: '+e.message);
- }
+  try{
+    await rpc('host_score_player',{
+      p_code:room,
+      p_token:token,
+      p_player:id,
+      p_points:points
+    });
+    msg('Бали змінено: '+points);
+    await refresh();
+  }catch(e){
+    msg('Помилка нарахування балів: '+e.message);
+  }
 }
- async function createRoom(){
- try{
-  libraryToken=$('libraryToken').value.trim();
-  if(!libraryToken)throw Error('Введи токен доступу до бібліотеки.');
 
-  const x=await rpc('create_quiz_room');
-  room=x.room_code;
-  token=x.host_token;
-  role='host';
-  playerId='';
-  saveSession();
+async function createRoom(){
+  try{
+    libraryToken=$('libraryToken').value.trim();
+    if(!libraryToken)throw Error('Введи токен доступу до бібліотеки.');
 
-  $('roomCode').textContent=room;
-  $('roomCreated').classList.remove('hidden');
-  $('hostCode').textContent='КОД: '+room;
-  $('startGameBtn').classList.remove('hidden');
-  $('startGameBtn').disabled=false;
-  $('hostGame').classList.add('hidden');
+    const x=await rpc('create_quiz_room');
+    room=x.room_code;
+    token=x.host_token;
+    role='host';
+    playerId='';
+    saveSession();
 
-  show('host');
-  startPolling();
-  msg('Кімнату створено. Чекаємо на гравців.');
- }catch(e){
-  msg('Помилка: '+e.message);
- }
+    $('roomCode').textContent=room;
+    $('roomCreated').classList.remove('hidden');
+    $('hostCode').textContent='КОД: '+room;
+    $('startGameBtn').classList.remove('hidden');
+    $('startGameBtn').disabled=false;
+    $('hostGame').classList.add('hidden');
+
+    show('host');
+    startPolling();
+    msg('Кімнату створено. Чекаємо на гравців.');
+  }catch(e){
+    msg('Помилка: '+e.message);
+  }
 }
 
 async function joinRoom(){
- try{
-  const name=$('playerName').value.trim();
-  const code=$('joinCode').value.trim().toUpperCase();
-  if(!name||!code)throw Error('Вкажи ім’я та код кімнати.');
+  try{
+    const name=$('playerName').value.trim();
+    const code=$('joinCode').value.trim().toUpperCase();
+    if(!name||!code)throw Error('Вкажи ім’я та код кімнати.');
 
-  const x=await rpc('join_quiz_room',{
-   p_code:code,
-   p_name:name
-  });
+    const x=await rpc('join_quiz_room',{
+      p_code:code,
+      p_name:name
+    });
 
-  room=code;
-  token=x.player_token;
-  playerId=x.player_id;
-  role='player';
-  libraryToken='';
-  saveSession();
+    room=code;
+    token=x.player_token;
+    playerId=x.player_id;
+    role='player';
+    libraryToken='';
+    saveSession();
 
-  $('playerCode').textContent='КІМНАТА: '+room;
-  show('player');
-  startPolling();
-  msg('Ти приєднався до гри!');
- }catch(e){
-  msg('Помилка: '+e.message);
- }
+    $('playerCode').textContent='КІМНАТА: '+room;
+    show('player');
+    startPolling();
+    msg('Ти приєднався до гри!');
+  }catch(e){
+    msg('Помилка: '+e.message);
+  }
 }
 
 async function continueSession(){
- try{
-  room=saved('mq_room');
-  token=saved('mq_token');
-  role=saved('mq_role');
-  playerId=saved('mq_player');
-  libraryToken=saved('mq_library_token');
+  try{
+    room=saved('mq_room');
+    token=saved('mq_token');
+    role=saved('mq_role');
+    playerId=saved('mq_player');
+    libraryToken=saved('mq_library_token');
 
-  if(!room||!token||!role)throw Error('Не знайдено збереженої гри.');
+    if(!room||!token||!role)throw Error('Не знайдено збереженої гри.');
 
-  if(role==='host'){
-   $('hostCode').textContent='КОД: '+room;
-   $('hostGame').classList.add('hidden');
-   $('startGameBtn').disabled=false;
-   $('startGameBtn').classList.remove('hidden');
-   show('host');
-  }else if(role==='player'){
-   $('playerCode').textContent='КІМНАТА: '+room;
-   show('player');
-  }else{
-   throw Error('Невідома роль збереженої гри.');
+    if(role==='host'){
+      $('hostCode').textContent='КОД: '+room;
+      $('hostGame').classList.add('hidden');
+      $('startGameBtn').disabled=false;
+      $('startGameBtn').classList.remove('hidden');
+      show('host');
+    }else if(role==='player'){
+      $('playerCode').textContent='КІМНАТА: '+room;
+      show('player');
+    }else{
+      throw Error('Невідома роль збереженої гри.');
+    }
+
+    startPolling();
+    msg('Підключаємося до попередньої гри…');
+  }catch(e){
+    msg('Не вдалося відновити гру: '+e.message);
   }
-
-  startPolling();
-  msg('Підключаємося до попередньої гри…');
- }catch(e){
-  msg('Не вдалося відновити гру: '+e.message);
- }
 }
 
 async function startGame(){
- try{
-  libraryToken=libraryToken||saved('mq_library_token')||$('libraryToken').value.trim();
-  if(!libraryToken)throw Error('Потрібен токен бібліотеки.');
+  try{
+    libraryToken=libraryToken||saved('mq_library_token')||$('libraryToken').value.trim();
+    if(!libraryToken)throw Error('Потрібен токен бібліотеки.');
 
-  const x=await rpc('host_start_library_session',{
-   p_room_code:room,
-   p_host_token:token,
-   p_quiz_id:QUIZ_ID
-  });
+    const x=await rpc('host_start_library_session',{
+      p_room_code:room,
+      p_host_token:token,
+      p_quiz_id:QUIZ_ID
+    });
 
-  $('hostGame').classList.remove('hidden');
-  $('startGameBtn').disabled=true;
-  msg('Гру розпочато! Перший хід — '+(x.current_player_name||'гравець'));
-  await refresh();
- }catch(e){
-  msg('Не вдалося почати гру: '+e.message);
- }
+    $('hostGame').classList.remove('hidden');
+    $('startGameBtn').disabled=true;
+    msg('Гру розпочато! Перший хід — '+(x.current_player_name||'гравець'));
+    await refresh();
+  }catch(e){
+    msg('Не вдалося почати гру: '+e.message);
+  }
 }
 
 function startPolling(){
- if(poll)clearInterval(poll);
- refresh();
- poll=setInterval(refresh,1800);
+  if(poll)clearInterval(poll);
+  refresh();
+  poll=setInterval(refresh,1800);
 }
 
 async function refresh(){
- if(refreshing||!room||!token)return;
- refreshing=true;
+  if(refreshing||!room||!token)return;
+  refreshing=true;
 
- try{
-  const s=await rpc('get_library_session_state',{
-   p_room_code:room,
-   p_token:token
-  });
-  currentState=s;
-  const players=s.players||[];
+  try{
+    const s=await rpc('get_library_session_state',{
+      p_room_code:room,
+      p_token:token
+    });
+    currentState=s;
+    const players=s.players||[];
 
-  if(role==='host'){
-   renderHostPlayers(players);
-   renderPlayers('hostScores',players);
+    if(role==='host'){
+      renderHostPlayers(players);
+      renderPlayers('hostScores',players);
 
-   $('hostStatus').textContent=s.session_active
-    ?'Гра триває'
-    :'Гравці приєднуються. Коли всі готові — починай гру.';
+      $('hostStatus').textContent=s.session_active
+        ?'Гра триває'
+        :'Гравці приєднуються. Коли всі готові — починай гру.';
 
-   $('startGameBtn').classList.toggle('hidden',!!s.session_active);
-   $('hostGame').classList.toggle('hidden',!s.session_active);
+      $('startGameBtn').classList.toggle('hidden',!!s.session_active);
+      $('hostGame').classList.toggle('hidden',!s.session_active);
 
-   if(s.session_active)renderHostState(s);
-  }else{
-   renderPlayers('playerScores',players);
-   if(s.session_active){
-    renderPlayerState(s);
-   }else{
-    $('currentTask').textContent='Очікуємо початку гри';
-    $('chooseBtn').disabled=true;
-   }
+      if(s.session_active)renderHostState(s);
+    }else{
+      renderPlayers('playerScores',players);
+      if(s.session_active){
+        renderPlayerState(s);
+      }else{
+        $('currentTask').textContent='Очікуємо початку гри';
+        $('chooseBtn').disabled=true;
+      }
+    }
+  }catch(e){
+    msg('Зв’язок із грою: '+e.message);
+  }finally{
+    refreshing=false;
   }
- }catch(e){
-  msg('Зв’язок із грою: '+e.message);
- }finally{
-  refreshing=false;
- }
 }
 
 function renderHostState(s){
- const p=(s.players||[]).find(x=>x.id===s.current_player_id);
- $('hostTurn').textContent='Хід: '+(p?.display_name||'—');
+  const p=(s.players||[]).find(x=>x.id===s.current_player_id);
+  $('hostTurn').textContent='Хід: '+(p?.display_name||'—');
 
- if(!s.task_id){
-  $('hostQuestion').textContent='Гравець обирає випадкове завдання…';
-  $('hostCategory').textContent='';
-  $('hostAnswer').classList.add('hidden');
-  $('playBtn').disabled=true;
-  $('revealBtn').disabled=true;
-  $('completeBtn').disabled=true;
-  return;
- }
+  if(!s.task_id){
+    $('hostQuestion').textContent='Гравець обирає випадкове завдання…';
+    $('hostCategory').textContent='';
+    $('hostAnswer').classList.add('hidden');
+    $('playBtn').disabled=true;
+    $('revealBtn').disabled=true;
+    $('completeBtn').disabled=true;
+    return;
+  }
 
- $('hostCategory').innerHTML=category(s.block);
- $('hostQuestion').textContent=s.question_text||`Завдання №${s.task}`;
- $('playBtn').disabled=false;
- $('revealBtn').disabled=!!s.answer_revealed;
- $('completeBtn').disabled=!s.answer_revealed;
+  $('hostCategory').innerHTML=category(s.block);
+  $('hostQuestion').textContent=s.question_text||`Завдання №${s.task}`;
+  $('playBtn').disabled=false;
+  $('revealBtn').disabled=!!s.answer_revealed;
+  $('completeBtn').disabled=!s.answer_revealed;
 
- if(s.answer_revealed){
-  $('hostAnswer').textContent=s.answer_text||s.correct_answer||'Відповідь не задана';
-  $('hostAnswer').classList.remove('hidden');
- }else{
-  $('hostAnswer').classList.add('hidden');
- }
+  if(s.answer_revealed){
+    $('hostAnswer').textContent=s.answer_text||s.correct_answer||'Відповідь не задана';
+    $('hostAnswer').classList.remove('hidden');
+  }else{
+    $('hostAnswer').classList.add('hidden');
+  }
 
- if(lastTaskId!==s.task_id){
-  lastTaskId=s.task_id;
-  audioLoadedFor='';
-  loadedAudioData=null;
-  $('hostAudio').pause();
-  $('hostAudio').removeAttribute('src');
-  $('hostAudio').load();
-  $('answerAudio').pause();
-  $('answerAudio').removeAttribute('src');
-  $('answerAudio').load();
-  $('answerAudioPanel').classList.add('hidden');
-  $('answerSongTitle').textContent='';
-  $('answerArtist').textContent='';
-  $('hostTimer').textContent=Number(s.block)===2?'1':'10';
- }
+  if(lastTaskId!==s.task_id){
+    lastTaskId=s.task_id;
+    audioLoadedFor='';
+    loadedAudioData=null;
+    $('hostAudio').pause();
+    $('hostAudio').removeAttribute('src');
+    $('hostAudio').load();
+    $('answerAudio').pause();
+    $('answerAudio').removeAttribute('src');
+    $('answerAudio').load();
+    $('answerAudioPanel').classList.add('hidden');
+    $('answerSongTitle').textContent='';
+    $('answerArtist').textContent='';
+    $('hostTimer').textContent=Number(s.block)===2?'1':'10';
+  }
 }
 
 function renderPlayerState(s){
- const myTurn=s.current_player_id===s.my_player_id;
- const hasTask=!!s.task_id;
+  const myTurn=s.current_player_id===s.my_player_id;
+  const hasTask=!!s.task_id;
 
- $('playerTurn').textContent=myTurn?'🎯 ТВОЯ ЧЕРГА':'Хід іншого гравця';
- $('chooseBtn').disabled=!(myTurn&&!hasTask);
- $('chooseBtn').textContent=myTurn
-  ?'ОБРАТИ ВИПАДКОВЕ ЗАВДАННЯ'
-  :'ЧЕКАЙ СВОЄЇ ЧЕРГИ';
+  $('playerTurn').textContent=myTurn?'🎯 ТВОЯ ЧЕРГА':'Хід іншого гравця';
+  $('chooseBtn').disabled=!(myTurn&&!hasTask);
+  $('chooseBtn').textContent=myTurn
+    ?'ОБРАТИ ВИПАДКОВЕ ЗАВДАННЯ'
+    :'ЧЕКАЙ СВОЄЇ ЧЕРГИ';
 
- if(!hasTask){
-  $('playerCategory').textContent='';
-  $('currentTask').textContent=myTurn
-   ?'Твій хід! Обери завдання'
-   :'Очікуємо наступне завдання';
-  $('playerQuestion').textContent='';
-  $('playerAnswer').classList.add('hidden');
-  return;
- }
+  if(!hasTask){
+    $('playerCategory').textContent='';
+    $('currentTask').textContent=myTurn
+      ?'Твій хід! Обери завдання'
+      :'Очікуємо наступне завдання';
+    $('playerQuestion').textContent='';
+    $('playerAnswer').classList.add('hidden');
+    return;
+  }
 
- $('playerCategory').innerHTML=category(s.block);
- $('currentTask').textContent=`ЗАВДАННЯ №${s.task}`;
- $('playerQuestion').textContent=s.question_text||'';
+  $('playerCategory').innerHTML=category(s.block);
+  $('currentTask').textContent=`ЗАВДАННЯ №${s.task}`;
+  $('playerQuestion').textContent=s.question_text||'';
 
- if(s.answer_revealed){
-  $('playerAnswer').textContent=s.answer_text||s.correct_answer||'Відповідь';
-  $('playerAnswer').classList.remove('hidden');
- }else{
-  $('playerAnswer').classList.add('hidden');
- }
+  if(s.answer_revealed){
+    $('playerAnswer').textContent=s.answer_text||s.correct_answer||'Відповідь';
+    $('playerAnswer').classList.remove('hidden');
+  }else{
+    $('playerAnswer').classList.add('hidden');
+  }
 }
 
 async function chooseTask(){
- try{
-  if(!currentState?.session_active)throw Error('Гра ще не почалася.');
+  try{
+    if(!currentState?.session_active)throw Error('Гра ще не почалася.');
 
-  await rpc('player_select_random_task',{
-   p_room_code:room,
-   p_player_id:playerId,
-   p_player_token:token
-  });
+    await rpc('player_select_random_task',{
+      p_room_code:room,
+      p_player_id:playerId,
+      p_player_token:token
+    });
 
-  msg('Завдання обрано!');
-  await refresh();
- }catch(e){
-  msg('Не вдалося обрати завдання: '+e.message);
- }
-}
- async function revealAnswer(){
- try{
-  const x=await rpc('host_reveal_library_answer',{
-   p_room_code:room,
-   p_host_token:token
-  });
-
-  $('hostAnswer').textContent=x.answer_text||x.correct_answer||'Відповідь';
-  $('hostAnswer').classList.remove('hidden');
-  $('revealBtn').disabled=true;
-  $('completeBtn').disabled=false;
-
-  // Другий аудіофрагмент використовується в блоках 1, 2 та 4.
-  const s=currentState;
-  if(s?.task_id&&Number(s.block)!==3){
-   try{
-    const data=await getTaskAudioData(s);
-    $('answerSongTitle').textContent=data.song_title||'';
-    $('answerArtist').textContent=data.artist||'';
-
-    const hasDetails=!!(
-     data.song_title||
-     data.artist||
-     data.answer_audio_url
-    );
-
-    $('answerAudioPanel').classList.toggle('hidden',!hasDetails);
-
-    if(data.answer_audio_url){
-     $('answerAudio').src=data.answer_audio_url;
-     try{
-      await $('answerAudio').play();
-      msg('Відповідь відкрита. Відтворюється другий аудіофрагмент.');
-     }catch(playError){
-      msg('Відповідь відкрита. Натисни ▶ на другому аудіо, якщо браузер заблокував автозапуск.');
-     }
-    }
-   }catch(audioError){
-    $('answerAudioPanel').classList.add('hidden');
-    msg('Відповідь відкрита, але друге аудіо не завантажилося: '+audioError.message);
-   }
-  }else{
-   $('answerAudioPanel').classList.add('hidden');
+    msg('Завдання обрано!');
+    await refresh();
+  }catch(e){
+    msg('Не вдалося обрати завдання: '+e.message);
   }
+}
 
-  await refresh();
- }catch(e){
-  msg('Не вдалося відкрити відповідь: '+e.message);
- }
+async function revealAnswer(){
+  try{
+    const x=await rpc('host_reveal_library_answer',{
+      p_room_code:room,
+      p_host_token:token
+    });
+
+    $('hostAnswer').textContent=x.answer_text||x.correct_answer||'Відповідь';
+    $('hostAnswer').classList.remove('hidden');
+    $('revealBtn').disabled=true;
+    $('completeBtn').disabled=false;
+
+    // Другий аудіофрагмент використовується в блоках 1, 2 та 4.
+    const s=currentState;
+    if(s?.task_id&&Number(s.block)!==3){
+      try{
+        const data=await getTaskAudioData(s);
+        $('answerSongTitle').textContent=data.song_title||'';
+        $('answerArtist').textContent=data.artist||'';
+
+        const hasDetails=!!(
+          data.song_title||
+          data.artist||
+          data.answer_audio_url
+        );
+
+        $('answerAudioPanel').classList.toggle('hidden',!hasDetails);
+
+        if(data.answer_audio_url){
+          $('answerAudio').src=data.answer_audio_url;
+          try{
+            await $('answerAudio').play();
+            msg('Відповідь відкрита. Відтворюється другий аудіофрагмент.');
+          }catch(playError){
+            msg('Відповідь відкрита. Натисни ▶ на другому аудіо, якщо браузер заблокував автозапуск.');
+          }
+        }
+      }catch(audioError){
+        $('answerAudioPanel').classList.add('hidden');
+        msg('Відповідь відкрита, але друге аудіо не завантажилося: '+audioError.message);
+      }
+    }else{
+      $('answerAudioPanel').classList.add('hidden');
+    }
+
+    await refresh();
+  }catch(e){
+    msg('Не вдалося відкрити відповідь: '+e.message);
+  }
 }
 
 async function completeTask(){
- try{
-  stopAudio();
-  await rpc('host_complete_task',{
-   p_room_code:room,
-   p_host_token:token
-  });
+  try{
+    stopAudio();
+    await rpc('host_complete_task',{
+      p_room_code:room,
+      p_host_token:token
+    });
 
-  lastTaskId=null;
-  audioLoadedFor='';
-  loadedAudioData=null;
-  $('answerAudioPanel').classList.add('hidden');
-  $('answerAudio').removeAttribute('src');
-  $('answerAudio').load();
-  $('hostAnswer').classList.add('hidden');
-  await refresh();
-  msg('Завдання завершено. Можна передавати хід.');
- }catch(e){
-  msg('Не вдалося завершити: '+e.message);
- }
+    lastTaskId=null;
+    audioLoadedFor='';
+    loadedAudioData=null;
+    $('answerAudioPanel').classList.add('hidden');
+    $('answerAudio').removeAttribute('src');
+    $('answerAudio').load();
+    $('hostAnswer').classList.add('hidden');
+    await refresh();
+    msg('Завдання завершено. Можна передавати хід.');
+  }catch(e){
+    msg('Не вдалося завершити: '+e.message);
+  }
 }
 
 async function nextPlayer(){
- try{
-  if(currentState?.task_id)throw Error('Спочатку заверши поточне завдання.');
+  try{
+    if(currentState?.task_id)throw Error('Спочатку заверши поточне завдання.');
 
-  const x=await rpc('host_next_player',{
-   p_room_code:room,
-   p_host_token:token
-  });
+    const x=await rpc('host_next_player',{
+      p_room_code:room,
+      p_host_token:token
+    });
 
-  msg('Наступний гравець: '+(x.next_player_name||'готовий'));
-  await refresh();
- }catch(e){
-  msg('Не вдалося передати хід: '+e.message);
- }
+    msg('Наступний гравець: '+(x.next_player_name||'готовий'));
+    await refresh();
+  }catch(e){
+    msg('Не вдалося передати хід: '+e.message);
+  }
 }
 
 async function getTaskAudioData(s){
- if(loadedAudioData?.taskId===s.task_id)return loadedAudioData;
+  if(loadedAudioData?.taskId===s.task_id)return loadedAudioData;
 
- const activeLibraryToken=libraryToken||saved('mq_library_token');
- if(!activeLibraryToken){
-  throw Error('Не знайдено токен бібліотеки. Повернися до входу ведучого.');
- }
+  const activeLibraryToken=libraryToken||saved('mq_library_token');
+  if(!activeLibraryToken){
+    throw Error('Не знайдено токен бібліотеки. Повернися до входу ведучого.');
+  }
 
- const res=await fetch(SUPABASE_URL+'/functions/v1/get-library-audio',{
-  method:'POST',
-  headers:{
-   'Content-Type':'application/json',
-   'apikey':SUPABASE_KEY,
-   'Authorization':'Bearer '+SUPABASE_KEY
-  },
-  body:JSON.stringify({
-   quiz_id:QUIZ_ID,
-   token:activeLibraryToken,
-   block:s.block,
-   task:s.task
-  })
- });
+  const res=await fetch(SUPABASE_URL+'/functions/v1/get-library-audio',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'apikey':SUPABASE_KEY,
+      'Authorization':'Bearer '+SUPABASE_KEY
+    },
+    body:JSON.stringify({
+      quiz_id:QUIZ_ID,
+      token:activeLibraryToken,
+      block:s.block,
+      task:s.task
+    })
+  });
 
- const data=await res.json();
- if(!res.ok||!data.success){
-  throw Error(data.error||'Не вдалося отримати аудіо.');
- }
+  const data=await res.json();
+  if(!res.ok||!data.success){
+    throw Error(data.error||'Не вдалося отримати аудіо.');
+  }
 
- loadedAudioData={...data,taskId:s.task_id};
- return loadedAudioData;
+  loadedAudioData={...data,taskId:s.task_id};
+  return loadedAudioData;
 }
 
 async function playTask(){
- try{
-  const s=currentState;
-  if(!s?.task_id){
-   throw Error('Спочатку дочекайся, поки гравець обере завдання.');
+  try{
+    const s=currentState;
+    if(!s?.task_id){
+      throw Error('Спочатку дочекайся, поки гравець обере завдання.');
+    }
+
+    if(Number(s.block)===4&&!s.answer_revealed){
+      throw Error('У блоці «Пропущені слова» спочатку покажи відповідь.');
+    }
+
+    const data=await getTaskAudioData(s);
+
+    if(audioLoadedFor!==s.task_id){
+      $('hostAudio').src=data.audio_url;
+      audioLoadedFor=s.task_id;
+    }
+
+    await $('hostAudio').play();
+    startTimer(Number(s.block)===2?1:10);
+  }catch(e){
+    msg('Аудіо: '+e.message);
   }
-
-  if(Number(s.block)===4&&!s.answer_revealed){
-   throw Error('У блоці «Пропущені слова» спочатку покажи відповідь.');
-  }
-
-  const data=await getTaskAudioData(s);
-
-  if(audioLoadedFor!==s.task_id){
-   $('hostAudio').src=data.audio_url;
-   audioLoadedFor=s.task_id;
-  }
-
-  await $('hostAudio').play();
-  startTimer(Number(s.block)===2?1:10);
- }catch(e){
-  msg('Аудіо: '+e.message);
- }
 }
 
 function startTimer(seconds){
- clearInterval(timer);
- remaining=seconds;
- $('hostTimer').textContent=remaining;
+  clearInterval(timer);
+  remaining=seconds;
+  $('hostTimer').textContent=remaining;
 
- timer=setInterval(()=>{
-  remaining--;
-  $('hostTimer').textContent=Math.max(0,remaining);
-  if(remaining<=0)clearInterval(timer);
- },1000);
+  timer=setInterval(()=>{
+    remaining--;
+    $('hostTimer').textContent=Math.max(0,remaining);
+    if(remaining<=0)clearInterval(timer);
+  },1000);
 }
 
 function stopAudio(){
- clearInterval(timer);
- timer=null;
- $('hostAudio').pause();
- $('hostAudio').currentTime=0;
- $('answerAudio').pause();
- $('answerAudio').currentTime=0;
+  clearInterval(timer);
+  timer=null;
+  $('hostAudio').pause();
+  $('hostAudio').currentTime=0;
+  $('answerAudio').pause();
+  $('answerAudio').currentTime=0;
 }
 
 window.addEventListener('beforeunload',()=>{
- if(poll)clearInterval(poll);
+  if(poll)clearInterval(poll);
 });
 
 // Головна сторінка відкривається першою.
